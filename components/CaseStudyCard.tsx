@@ -17,15 +17,15 @@ export default function CaseStudyCard({ study }: { study: CaseStudy }) {
     // border-l-4 gives the card a colored "spine" on the left so it doesn't
     // look identical to a plain gray box; shadow-xl adds depth against the background.
     <article className="rounded-lg border border-border border-l-4 border-l-accent bg-surface p-6 shadow-xl shadow-black/40 sm:p-10">
-      <h2 className="mb-6 text-2xl sm:text-3xl">{study.title}</h2>
+      <h1 className="mb-6 text-2xl sm:text-3xl">{study.title}</h1>
 
       <div className="mb-8">
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-accent">The Challenge</h3>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-accent">The Challenge</h2>
         <p className="text-muted">{study.challenge}</p>
       </div>
 
       <div className="mb-8">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">What I Did</h3>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">What I Did</h2>
         <ul className="space-y-3">
           {study.actions.map((action) => (
             <li key={action.title}>
@@ -39,7 +39,7 @@ export default function CaseStudyCard({ study }: { study: CaseStudy }) {
       {/* Impact is the strongest proof-point content, so it gets its own
           tinted panel instead of blending into the rest of the card. */}
       <div className="mb-8 rounded-md bg-accent-soft p-5">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">Impact</h3>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent-bright">Impact</h2>
         <ul className="space-y-2">
           {study.impact.map((line) => (
             <li key={line} className="flex gap-2 text-foreground">

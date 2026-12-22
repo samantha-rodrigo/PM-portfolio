@@ -5,8 +5,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { CASE_STUDIES } from "@/lib/content";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Featured Work — Samantha Rodrigo" };
+export const metadata: Metadata = pageMetadata({
+  title: "Featured Work — Samantha Rodrigo",
+  description: "Product case studies by Samantha Rodrigo, starting with a secured credit card scaled from 4 to 55 branches in Peru.",
+  path: "/work",
+});
 
 export default function WorkPage() {
   return (

@@ -1,7 +1,8 @@
 // Homepage "Resume snapshot" + "Skills & tools" — both sit on the same
-// cream panel in the design. The timeline is a 4-column CSS subgrid so
-// every column's tile/name/role/dates/card line up and every card is the
-// same height, with a 3px connector line threading through the tiles.
+// cream panel in the design. The timeline stacks on phones, pairs up on
+// tablets and becomes a 4-column CSS subgrid on desktop, so every column's
+// tile/name/role/dates/card line up and every card is the same height. The
+// 3px connector line threading through the tiles only shows on desktop.
 import { SKILLS, TIMELINE } from "@/lib/content";
 
 export default function ResumeSection() {
@@ -14,7 +15,7 @@ export default function ResumeSection() {
         </div>
         <div
           data-reveal="40"
-          className="mx-[-12px] mb-24 grid grid-cols-[repeat(4,minmax(190px,1fr))] overflow-x-auto pt-6 [scroll-snap-type:x_proximity] [scrollbar-width:thin]"
+          className="mb-24 grid grid-cols-1 pt-6 md:grid-cols-2 lg:mx-[-12px] lg:grid-cols-4"
         >
           {TIMELINE.map((entry, index) => {
             const isFirst = index === 0;
@@ -22,10 +23,10 @@ export default function ResumeSection() {
             return (
               <div
                 key={entry.org}
-                className="relative grid [grid-row:span_5] [grid-template-rows:subgrid] justify-items-center px-3 pb-8 text-center"
+                className="relative grid [grid-row:span_5] [grid-template-rows:subgrid] justify-items-center pb-12 text-center md:px-3 lg:pb-8"
               >
                 <div
-                  className={`absolute top-[58px] h-[3px] bg-ink ${
+                  className={`absolute top-[58px] hidden h-[3px] bg-ink lg:block ${
                     isFirst ? "left-1/2 right-0" : isLast ? "left-0 right-1/2" : "left-0 right-0"
                   }`}
                 />

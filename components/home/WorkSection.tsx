@@ -1,7 +1,8 @@
 // Homepage "Selected work" section: the Secure Credit Card case study,
 // summarized inline with animated impact stats and three "what I did"
-// cards (hover: lift + slight rotate), rather than linking out to the
-// standalone /work/secure-credit-card page.
+// cards (hover: lift + slight rotate), then a link to the full
+// /work/secure-credit-card page.
+import Link from "next/link";
 import CountUpStat from "./CountUpStat";
 import { CASE_STUDIES } from "@/lib/content";
 
@@ -33,23 +34,16 @@ export default function WorkSection() {
 
         <div
           data-reveal="90"
-          className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] border-y-[1.5px] border-olive"
+          className="grid grid-cols-1 border-y-[1.5px] border-olive sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-0"
         >
-          {study.impactStats?.map((stat, index) => {
-            const count = study.impactStats?.length ?? 0;
-            const isFirst = index === 0;
-            const isLast = index === count - 1;
-            return (
+          {study.impactStats?.map((stat) => (
             <div
               key={stat.label}
-              className={`py-8 ${isFirst ? "pl-0" : "pl-6"} ${isLast ? "pr-0" : "pr-6"} ${
-                isLast ? "" : "border-r-[1.5px] border-olive"
-              }`}
+              className="border-b-[1.5px] border-olive py-8 last:border-b-0 sm:nth-3:border-b-0 lg:border-b-0 lg:border-r-[1.5px] lg:px-6 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
             >
               <CountUpStat value={stat.value} prefix={stat.prefix} suffix={stat.suffix} label={stat.label} />
             </div>
-            );
-          })}
+          ))}
         </div>
 
         <div
@@ -81,6 +75,16 @@ export default function WorkSection() {
               {skill}
             </span>
           ))}
+        </div>
+
+        <div data-reveal="60" className="pt-10">
+          <Link
+            href={`/work/${study.slug}`}
+            data-cursor="link"
+            className="inline-block rounded-full bg-sun px-[26px] py-3.5 text-[15px] font-bold text-ink transition-transform duration-[400ms] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-[3px] hover:scale-[1.04]"
+          >
+            Read full case study →
+          </Link>
         </div>
       </div>
     </section>

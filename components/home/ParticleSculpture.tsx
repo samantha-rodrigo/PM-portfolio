@@ -1,6 +1,6 @@
 "use client";
 
-// Canvas-2D particle sculpture for the hero: ~11,000 ink dots over the
+// Canvas-2D particle sculpture for the hero: ~11,000 ink dots (fewer on phones) over the
 // yellow ground that cycle through a sequence of shapes (sphere, torus,
 // the words SHIP / ITERATE / REPEAT), each held briefly then morphed into
 // the next over ~1.8s with a per-dot staggered delay. The pointer pushes
@@ -18,7 +18,7 @@ import { useEffect, useRef } from "react";
 type Shape = { kind: "sphere" | "torus" | "word"; p: Float32Array; n: Float32Array };
 
 const N_DEFAULT = 11000;
-const N_SMALL_HOST = 6500;
+const N_SMALL_HOST = 3500;
 const HOLD = 0.5;
 const MORPH = 1.8;
 const CAMERA_D = 3.4;
@@ -34,6 +34,7 @@ export default function ParticleSculpture() {
     const ctx = cv.getContext("2d");
     if (!ctx) return;
 
+    let disposed = false;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const N = host.clientWidth < 420 ? N_SMALL_HOST : N_DEFAULT;
     const rnd = Math.random;
@@ -129,9 +130,16 @@ export default function ParticleSculpture() {
 
     const shapes: Shape[] = [sphere, torus, sphere, sphere, sphere, sphere, sphere, sphere];
     const words = ["SHIP", "ITERATE", "REPEAT"];
-    const fillWords = () => words.forEach((w, j) => { shapes[3 + j * 2] = buildWord(w); });
+    // One word per task: each scans a 1200x360 bitmap, so building all three
+    // at once would block input on slower phones.
+    let wordTimer: ReturnType<typeof setTimeout> | undefined;
+    const fillWords = (j = 0) => {
+      if (disposed || j >= words.length) return;
+      shapes[3 + j * 2] = buildWord(words[j]);
+      wordTimer = setTimeout(() => fillWords(j + 1), 100);
+    };
     if (document.fonts && document.fonts.load) {
-      document.fonts.load('800 200px "Bricolage Grotesque"').then(fillWords, fillWords);
+      document.fonts.load('800 200px "Bricolage Grotesque"').then(() => fillWords(), () => fillWords());
     } else fillWords();
 
     const rs = new Float32Array(N);
@@ -301,8 +309,15 @@ export default function ParticleSculpture() {
         ctx.fillStyle = "#0E0E0C";
         ctx.beginPath();
         for (let q = 0; q < n * 3; q += 3) {
-          ctx.moveTo(arr[q] + arr[q + 2], arr[q + 1]);
-          ctx.arc(arr[q], arr[q + 1], arr[q + 2], 0, TAU);
+          const r = arr[q + 2];
+          if (b === 0) {
+            // Under ~1.5px wide a square is indistinguishable from a circle
+            // and far cheaper to rasterize; most dots fall in this bucket.
+            ctx.rect(arr[q] - r, arr[q + 1] - r, r * 2, r * 2);
+          } else {
+            ctx.moveTo(arr[q] + r, arr[q + 1]);
+            ctx.arc(arr[q], arr[q + 1], r, 0, TAU);
+          }
         }
         ctx.fill();
       }
@@ -315,7 +330,11 @@ export default function ParticleSculpture() {
 
     if (reduce) {
       draw(0);
-      return () => ro.disconnect();
+      return () => {
+        disposed = true;
+        clearTimeout(wordTimer);
+        ro.disconnect();
+      };
     }
 
     let visible = true;
@@ -347,6 +366,8 @@ export default function ParticleSculpture() {
     raf = requestAnimationFrame(loop);
 
     return () => {
+      disposed = true;
+      clearTimeout(wordTimer);
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

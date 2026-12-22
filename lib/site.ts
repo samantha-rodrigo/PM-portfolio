@@ -5,6 +5,8 @@
 export const SITE = {
   name: "Samantha Rodrigo",
   tagline: "Growth PM | Financial Inclusion | Emerging Markets",
+  description:
+    "Growth PM building financial products that unlock opportunity for underserved communities across emerging markets.",
   url: "https://samantharodrigo.com",
   email: "samantha_rodrigo@berkeley.edu",
   linkedin: "https://linkedin.com/in/samantha-rodrigo",

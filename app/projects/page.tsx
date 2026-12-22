@@ -4,8 +4,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { PROJECTS } from "@/lib/content";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Projects — Samantha Rodrigo" };
+export const metadata: Metadata = pageMetadata({
+  title: "Projects — Samantha Rodrigo",
+  description: "Side projects built with AI by Samantha Rodrigo: Cardtown Quest, a credit literacy game, and Credit Score Demystifier.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (

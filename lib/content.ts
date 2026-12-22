@@ -83,6 +83,7 @@ export type AIProject = {
   link?: string;
   linkLabel?: string;
   video?: string;
+  videoPoster?: string;
 };
 
 export const AI_PROJECTS: AIProject[] = [
@@ -101,9 +102,8 @@ export const AI_PROJECTS: AIProject[] = [
       "Actionable recommendations ranked by impact",
       "Completely in Spanish, Peru-focused",
     ],
+    // No `link` until conocetucredito.io is live.
     status: "In progress",
-    link: "https://conocetucredito.io",
-    linkLabel: "conocetucredito.io",
   },
   {
     title: "Cardtown Quest",
@@ -124,6 +124,7 @@ export const AI_PROJECTS: AIProject[] = [
     link: "https://cardtown-quest.lovable.app",
     linkLabel: "cardtown-quest.lovable.app",
     video: "/videos/cardtown_walkthrough.mp4",
+    videoPoster: "/videos/cardtown_poster.jpg",
   },
 ];
 
@@ -211,8 +212,25 @@ export const PROJECTS: (Project & { slug: string })[] = [
       "Actionable recommendations ranked by impact",
       "Completely in Spanish, Peru-focused",
     ],
-    impact: ["Deployed and live", "Metrics to be added as usage grows"],
+    status: "In progress",
     skills: ["Product Design", "Python/Streamlit", "Financial Literacy", "User Education"],
-    liveUrl: "conocetucredito.io",
+  },
+  {
+    slug: "cardtown-quest",
+    title: "Cardtown Quest",
+    subtitle: "Story-driven isometric credit literacy game",
+    problem:
+      "Credit card literacy is intimidating. Young adults get their first card without knowing how to manage it, and they fall into high fees, minimum-payment traps and debt spirals.",
+    built:
+      "A story-driven isometric adventure. Players walk through a town, talk to neighbors at 5 key locations, and solve single-elimination financial scenario quizzes to keep their credit healthy and beat the game. Built with Lovable (React, TanStack, Tailwind CSS), with game art and assets created using Lovable AI's image and video generation.",
+    features: [
+      "Choosing a card without high annual fees you can't waive",
+      "Credit limits and debt spirals: borrowed money vs. income, minimum payment traps",
+      "Statement closing date vs. payment due date",
+      "Rewards and points: paying in full to earn perks responsibly",
+    ],
+    status: "Live, with 5 story scenarios on desktop and mobile",
+    skills: ["AI", "Game", "Fintech", "Lovable"],
+    liveUrl: "cardtown-quest.lovable.app",
   },
 ];
