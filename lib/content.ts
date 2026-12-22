@@ -128,14 +128,11 @@ export const AI_PROJECTS: AIProject[] = [
 ];
 
 // Resume snapshot timeline on the homepage's "Resume snapshot" section.
-// `logoDomain` feeds Google's favicon service as a placeholder
-// (https://www.google.com/s2/favicons?domain=...). `logo`, when set,
-// overrides that with a real logo file under public/logos/ instead —
-// swap the rest in as they become available.
+// `logo` is a transparent-background file under public/logos/, cropped to the
+// artwork so every wordmark renders at the same width in its tile.
 export type TimelineEntry = {
   org: string;
-  logoDomain: string;
-  logo?: string;
+  logo: string;
   logoAlt: string;
   role: string;
   dates: string;
@@ -147,7 +144,7 @@ export type TimelineEntry = {
 export const TIMELINE: TimelineEntry[] = [
   {
     org: "UC Berkeley, Haas",
-    logoDomain: "haas.berkeley.edu",
+    logo: "/logos/haas.svg",
     logoAlt: "UC Berkeley Haas logo",
     role: "MBA Candidate",
     dates: "2026–2028",
@@ -161,7 +158,7 @@ export const TIMELINE: TimelineEntry[] = [
   },
   {
     org: "Banco Falabella",
-    logoDomain: "bancofalabella.pe",
+    logo: "/logos/banco-falabella.svg",
     logoAlt: "Banco Falabella logo",
     role: "Growth & Customer Acquisition Manager",
     dates: "2025–2026",
@@ -174,7 +171,6 @@ export const TIMELINE: TimelineEntry[] = [
   },
   {
     org: "McKinsey & Company",
-    logoDomain: "mckinsey.com",
     logo: "/logos/mckinsey.png",
     logoAlt: "McKinsey & Company logo",
     role: "Business Analyst / Location Analyst",
@@ -187,7 +183,7 @@ export const TIMELINE: TimelineEntry[] = [
   },
   {
     org: "Universidad Privada del Norte, Peru",
-    logoDomain: "upn.edu.pe",
+    logo: "/logos/upn.svg",
     logoAlt: "Universidad Privada del Norte logo",
     role: "BS, Industrial Engineering",
     dates: "2016–2020",
