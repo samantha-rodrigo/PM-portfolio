@@ -11,10 +11,12 @@ export function pageMetadata({
   title,
   description,
   path,
+  locale = "en_US",
 }: {
   title: string;
   description: string;
   path: string;
+  locale?: string;
 }): Metadata {
   const image = { width: 1200, height: 630, alt: HOME_TITLE };
 
@@ -27,7 +29,7 @@ export function pageMetadata({
       description,
       url: path,
       siteName: SITE.name,
-      locale: "en_US",
+      locale,
       type: "website",
       images: [{ url: "/opengraph-image", ...image }],
     },

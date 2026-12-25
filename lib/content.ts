@@ -89,21 +89,22 @@ export type AIProject = {
 export const AI_PROJECTS: AIProject[] = [
   {
     title: "Credit Score Demystifier",
-    kicker: "Spanish + Peru-focused financial education tool",
-    summary: "Spanish + Peru-focused financial education tool",
-    tags: ["Python", "Streamlit", "Fintech"],
+    kicker: "Peru-focused credit education tool, in Spanish and English",
+    summary: "Peru-focused credit education tool, in Spanish and English",
+    tags: ["Next.js", "Fintech", "Education"],
     problem:
       "Young adults entering credit markets in Peru don't understand credit scores or how to improve them. This gap leads to poor financial decisions and limits access to credit.",
     built:
-      "An interactive tool (built with Python + Streamlit) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
+      "An interactive tool (built with Next.js) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
     features: [
-      "Educational modules on 5 credit factors",
-      "Personalized assessment based on user profile",
-      "Actionable recommendations ranked by impact",
-      "Completely in Spanish, Peru-focused",
+      "Personalized plan from a 10-question assessment, ranked by impact and timing",
+      "Real Peruvian situations: juntas, lending your name, store cards, gota a gota loans",
+      "Debt payoff calculator with the July and December bonus salary",
+      "Spanish and English, with answers that never leave the browser",
     ],
-    // No `link` until conocetucredito.io is live.
-    status: "In progress",
+    status: "Live · Spanish + English, desktop + mobile",
+    link: "/conoce-tu-credito?lang=en",
+    linkLabel: "Try the tool",
   },
   {
     title: "Cardtown Quest",
@@ -201,19 +202,20 @@ export const PROJECTS: (Project & { slug: string })[] = [
   {
     slug: "credit-score-demystifier",
     title: "Credit Score Demystifier",
-    subtitle: "Spanish + Peru-focused financial education tool",
+    subtitle: "Peru-focused credit education tool, in Spanish and English",
     problem:
       "Young adults entering credit markets in Peru don't understand credit scores or how to improve them. This gap leads to poor financial decisions and limits access to credit.",
     built:
-      "An interactive tool (built with Python + Streamlit) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
+      "An interactive tool (built with Next.js) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
     features: [
-      "Educational modules on 5 credit factors",
-      "Personalized assessment based on user profile",
-      "Actionable recommendations ranked by impact",
-      "Completely in Spanish, Peru-focused",
+      "Personalized plan from a 10-question assessment, ranked by impact and timing",
+      "Real Peruvian situations: juntas, lending your name, store cards, gota a gota loans",
+      "Debt payoff calculator with the July and December bonus salary",
+      "Spanish and English, with answers that never leave the browser",
     ],
-    status: "In progress",
-    skills: ["Product Design", "Python/Streamlit", "Financial Literacy", "User Education"],
+    status: "Live, in Spanish and English",
+    liveUrl: "samantharodrigo.com/conoce-tu-credito",
+    skills: ["Product Design", "Next.js", "Financial Literacy", "User Education"],
   },
   {
     slug: "cardtown-quest",

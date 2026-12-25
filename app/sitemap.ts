@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CASE_STUDIES.map((study) => `/work/${study.slug}`),
     "/projects",
     ...PROJECTS.map((project) => `/projects/${project.slug}`),
+    "/conoce-tu-credito",
   ];
   return paths.map((path) => ({ url: `${SITE.url}${path}` }));
 }
