@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
 import ProgressBar from "@/components/ProgressBar";
+import { HOME_TITLE } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -41,29 +42,14 @@ const geistMono = Geist_Mono({
 });
 
 // `metadata` here is the SITE-WIDE default (page title, description, and
-// what shows up when this link is shared on LinkedIn/Twitter/etc). Individual
-// pages can override just the `title` by exporting their own `metadata`
-// (see app/about/page.tsx for an example).
+// what shows up when this link is shared on LinkedIn/Twitter/etc). Each page
+// sets its own through pageMetadata() in lib/metadata.ts.
 export const metadata: Metadata = {
-  // metadataBase turns the relative image path from app/opengraph-image.tsx
-  // into a full URL (https://samantharodrigo.com/opengraph-image) when
-  // social platforms fetch it.
+  // metadataBase turns relative paths (canonical URLs, preview images) into
+  // full https://samantharodrigo.com/... URLs.
   metadataBase: new URL(SITE.url),
-  title: `${SITE.name} — ${SITE.tagline}`,
-  description:
-    "Growth PM building financial products that unlock opportunity for underserved communities across emerging markets.",
-  openGraph: {
-    title: `${SITE.name} — ${SITE.tagline}`,
-    description:
-      "Growth PM building financial products that unlock opportunity for underserved communities across emerging markets.",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE.name} — ${SITE.tagline}`,
-    description:
-      "Growth PM building financial products that unlock opportunity for underserved communities across emerging markets.",
-  },
+  title: HOME_TITLE,
+  description: SITE.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -73,12 +59,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${sourceSerif.variable} ${bricolageGrotesque.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <a
+          href="#main"
+          className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-full bg-ink px-5 py-3 font-display font-bold text-sun focus:translate-y-0"
+        >
+          Skip to content
+        </a>
         <ProgressBar />
         <Cursor />
         <Header />
         {/* `children` is whichever page.tsx matches the current URL
             (app/page.tsx for "/", app/about/page.tsx for "/about", etc). */}
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <Footer />
       </body>
     </html>

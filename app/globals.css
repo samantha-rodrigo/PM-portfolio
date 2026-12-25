@@ -9,6 +9,7 @@
   --foreground: #f5f5f5;
   --muted: #a3a3a3;
   --accent: #c87137;
+  --accent-bright: #d98247; /* small accent text on accent-soft panels (4.5:1+) */
   --accent-soft: #c8713722;
   --border: #322f2b;
 }
@@ -22,6 +23,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
   --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
   --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
@@ -110,7 +112,7 @@ body {
   box-shadow: 0 8px 24px -8px var(--accent-soft);
 }
 .btn-primary:hover {
-  background: #d98247;
+  background: var(--color-accent-bright);
   transform: translateY(-2px);
   box-shadow: 0 12px 32px -8px #c8713755;
 }

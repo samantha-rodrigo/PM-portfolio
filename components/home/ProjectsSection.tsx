@@ -5,30 +5,71 @@
 // features / status). Holds the only piece of React state in the v2
 // homepage (`openIndex`), since the modal's open/closed-ness, Esc handling
 // and body-scroll lock all need to share it.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AI_PROJECTS } from "@/lib/content";
+import ProjectVideo from "./ProjectVideo";
+
+// Illustrated cover for a project without a video yet: a credit score gauge.
+// Swap it for a real screenshot once the tool is live.
+function ScoreGaugeCover() {
+  return (
+    <svg
+      viewBox="0 0 320 200"
+      aria-hidden="true"
+      fill="none"
+      strokeWidth="22"
+      className="absolute inset-0 h-full w-full"
+    >
+      <path d="M70 150a90 90 0 0 1 180 0" stroke="#0E0E0C" strokeWidth="30" strokeLinecap="round" />
+      <path d="M70 150a90 90 0 0 1 180 0" stroke="#FFFDF3" strokeLinecap="round" />
+      <path d="M70 150a90 90 0 0 1 135-77.94" stroke="#46C98B" strokeLinecap="round" />
+      <path d="M160 150l33-57" stroke="#0E0E0C" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="160" cy="150" r="12" fill="#0E0E0C" />
+    </svg>
+  );
+}
 
 export default function ProjectsSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const selected = openIndex !== null ? AI_PROJECTS[openIndex] : null;
 
   useEffect(() => {
     if (openIndex === null) return;
+    const dialog = dialogRef.current;
+    const opener = document.activeElement as HTMLElement | null;
+    dialog?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenIndex(null);
+      if (e.key !== "Tab" || !dialog) return;
+      // Keep Tab inside the dialog: wrap from the last control to the first
+      // (and back with Shift+Tab).
+      const controls = dialog.querySelectorAll<HTMLElement>("a[href], button");
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      opener?.focus();
     };
   }, [openIndex]);
 
   return (
     <section id="projects" className="scroll-mt-[70px] bg-cream text-ink">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-start gap-x-16 gap-y-12 px-6 py-28 sm:px-10">
-        <div data-reveal="0" className="sticky top-[110px] max-w-[340px] flex-[1_1_280px]">
+        <div data-reveal="0" className="max-w-[340px] flex-[1_1_280px] lg:sticky lg:top-[110px]">
           <div className="flex items-center gap-2.5 pb-6 font-mono text-xs uppercase tracking-[0.15em]">
             <span className="h-2 w-2 rounded-full bg-ink" />
             AI Projects
@@ -57,23 +98,13 @@ export default function ProjectsSection() {
             >
               <div className="relative flex aspect-[16/10] items-end overflow-hidden border-b-2 border-ink bg-[repeating-linear-gradient(135deg,#FFF48D_0_14px,#FBEE7A_14px_28px)] p-4">
                 {project.video ? (
-                  <video
+                  <ProjectVideo
                     src={project.video}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    aria-label={`${project.title} walkthrough`}
-                    className="absolute inset-0 block h-full w-full object-cover"
-                    ref={(el) => {
-                      if (el) el.muted = true;
-                    }}
+                    poster={project.videoPoster}
+                    label={`${project.title} walkthrough`}
                   />
                 ) : (
-                  <span className="rounded-full bg-ink px-2.5 py-[5px] font-mono text-[11px] uppercase tracking-[0.12em] text-sun">
-                    screenshot · {project.title}
-                  </span>
+                  <ScoreGaugeCover />
                 )}
               </div>
               <div className="flex flex-1 flex-col gap-3 p-[22px] pb-6">
@@ -104,19 +135,21 @@ export default function ProjectsSection() {
           className="animate-fade-up fixed inset-0 z-[100] flex items-center justify-center bg-[#0E0E0Cb3] p-6 backdrop-blur-[6px]"
         >
           <div
+            ref={dialogRef}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label={selected.title}
-            className="max-h-[calc(100vh-48px)] w-full max-w-[980px] overflow-auto rounded-[24px] border-2 border-ink bg-paper"
+            className="max-h-[calc(100vh-48px)] w-full max-w-[980px] overflow-auto overscroll-contain rounded-[24px] border-2 border-ink bg-paper outline-none"
           >
-            <div className="relative flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink bg-sun px-10 py-9 pb-7">
+            <div className="relative flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink bg-sun px-6 py-9 pb-7 sm:px-10">
               <button
                 type="button"
                 onClick={() => setOpenIndex(null)}
                 aria-label="Close"
                 data-cursor="link"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-paper text-lg font-bold"
+                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-paper text-lg font-bold"
               >
                 ✕
               </button>
@@ -140,7 +173,7 @@ export default function ProjectsSection() {
               )}
             </div>
 
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-x-14 gap-y-9 px-10 py-10">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-x-14 gap-y-9 px-6 py-10 sm:px-10">
               <div>
                 <div className="pb-3 font-mono text-xs uppercase tracking-[0.15em] text-muted-label">Problem</div>
                 <p className="mb-7 text-pretty text-[17px] font-medium leading-[1.6]">{selected.problem}</p>

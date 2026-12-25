@@ -41,7 +41,7 @@ export default function AboutSection() {
           <div data-reveal="0" className="flex-[0_1_320px]">
             <div className="overflow-hidden rounded-[24px] border-2 border-ink bg-cream transition-transform duration-[400ms] [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] [transform:rotate(-1.5deg)] hover:scale-[1.02] hover:[transform:rotate(0deg)]">
               <div className="relative aspect-[4/4.6] w-full border-b-2 border-ink">
-                <Image src="/images/headshot.jpg" alt="Samantha Rodrigo" fill sizes="320px" className="object-cover" priority />
+                <Image src="/images/headshot.jpg" alt="Samantha Rodrigo" fill sizes="320px" className="object-cover" />
               </div>
               <div className="flex flex-col px-5 py-1.5 font-mono text-xs">
                 {META_ROWS.map((row, index) => (
