@@ -97,8 +97,8 @@ export const AI_PROJECTS: AIProject[] = [
     built:
       "An interactive tool (built with Next.js) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
     features: [
-      "Personalized plan from a 10-question assessment, ranked by impact and timing",
-      "Real Peruvian situations: juntas, lending your name, store cards, gota a gota loans",
+      "Estimated credit score on Peru's 0 to 999 scale, from up to 12 questions",
+      "A plan built for everyday Peru, showing how many points each step could add",
       "Debt payoff calculator with the July and December bonus salary",
       "Spanish and English, with answers that never leave the browser",
     ],
@@ -208,8 +208,8 @@ export const PROJECTS: (Project & { slug: string })[] = [
     built:
       "An interactive tool (built with Next.js) that educates users on credit factors, personalizes their score analysis, and provides actionable recommendations.",
     features: [
-      "Personalized plan from a 10-question assessment, ranked by impact and timing",
-      "Real Peruvian situations: juntas, lending your name, store cards, gota a gota loans",
+      "Estimated credit score on Peru's 0 to 999 scale, from up to 12 questions",
+      "A plan built for everyday Peru, showing how many points each step could add",
       "Debt payoff calculator with the July and December bonus salary",
       "Spanish and English, with answers that never leave the browser",
     ],

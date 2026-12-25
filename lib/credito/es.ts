@@ -5,7 +5,7 @@ export const es: Content = {
   switchLabel: "Idioma",
   title: "Conoce tu crédito",
   intro:
-    "Responde unas preguntas cortas y recibe un plan pensado para cómo se vive el crédito en Perú: con juntas, tarjetas de tienda, recibos por honorarios y la grati de julio y diciembre.",
+    "Calcula tu puntaje crediticio aproximado, de 0 a 999, la escala que usa Infocorp. Responde hasta 12 preguntas y mira qué lo sube, qué lo baja y qué hacer primero.",
   privacy: "No pedimos tu DNI ni tu nombre. Tus respuestas no salen de tu navegador.",
   quiz: {
     label: "Evaluación",
@@ -13,73 +13,112 @@ export const es: Content = {
     back: "Volver",
     next: "Continuar",
     nothing: "Ninguna de estas",
-    noCard: "No tengo tarjeta",
-    line: "Límite total de tus tarjetas (S/)",
-    debt: "Lo que debes hoy en ellas (S/)",
-    usage: (percent) => `Usas el ${percent}% de tu línea.`,
-    invalid: "Escribe tu límite y tu deuda en números. Si no debes nada, pon 0.",
     questions: {
       time: {
         text: "¿Hace cuánto tienes tu primer crédito o tarjeta?",
         help: "Cuentan las tarjetas de tienda y los préstamos de bancos, cajas o financieras.",
         options: {
           none: "Todavía no tengo ninguno",
-          new: "Menos de un año",
-          mid: "Entre 1 y 3 años",
-          old: "Más de 3 años",
+          m6: "Menos de 6 meses",
+          m12: "Entre 6 meses y 1 año",
+          y3: "Entre 1 y 3 años",
+          y7: "Entre 3 y 7 años",
+          more: "Más de 7 años",
         },
       },
-      income: {
-        text: "¿Cómo recibes tus ingresos?",
+      cards: {
+        text: "¿Cuántas tarjetas de crédito tienes?",
+        help: "Incluye las de tienda y las que no usas. No cuentes las de débito.",
+        options: { "0": "Ninguna", "1": "Una", "2": "Dos", "3": "Tres o cuatro", "5": "Cinco o más" },
+      },
+      line: {
+        text: "¿Cuánto suman las líneas de todas tus tarjetas?",
+        help: "La línea es el máximo que te dejan usar. Un rango aproximado basta.",
         options: {
-          payroll: "En planilla, con boleta de pago",
-          receipts: "Con recibos por honorarios o un negocio con RUC",
-          cash: "Por mi cuenta, en efectivo o por Yape y Plin",
-          student: "Estudio o no tengo ingresos propios",
+          "1k": "Hasta S/\u00a01,000",
+          "5k": "De S/\u00a01,000 a S/\u00a05,000",
+          "15k": "De S/\u00a05,000 a S/\u00a015,000",
+          "40k": "De S/\u00a015,000 a S/\u00a040,000",
+          more: "Más de S/\u00a040,000",
         },
+      },
+      use: {
+        text: "¿Qué parte de esa línea debes hoy?",
+        help: "Por ejemplo, si tu línea es de S/\u00a010,000 y debes S/\u00a03,000, usas el 30%.",
+        options: {
+          zero: "Nada",
+          p10: "Menos del 10%",
+          p30: "Entre 10% y 30%",
+          p50: "Entre 30% y 50%",
+          p80: "Entre 50% y 80%",
+          max: "Más del 80%, casi al tope",
+        },
+      },
+      loans: {
+        text: "¿Qué otros créditos estás pagando?",
+        help: "Marca todos los que tengas.",
+        options: {
+          personal: "Préstamo personal",
+          device: "Celular o electrodoméstico en cuotas",
+          car: "Crédito vehicular",
+          home: "Crédito hipotecario",
+          business: "Préstamo para negocio",
+        },
+      },
+      lenders: {
+        text: "¿Con cuántas entidades tienes deuda hoy?",
+        help: "Cuenta bancos, cajas, financieras y tarjetas de tienda.",
+        options: { "0": "Ninguna", "1": "Una", "2": "Dos", "3": "Tres", "4": "Cuatro", "5": "Cinco o más" },
+      },
+      overdue: {
+        text: "¿Tienes algún pago vencido hoy?",
+        help: "Si tienes varios, elige el más atrasado.",
+        options: {
+          no: "No, estoy al día",
+          d8: "Sí, hasta 8 días",
+          d30: "Sí, de 9 a 30 días",
+          d60: "Sí, de 31 a 60 días",
+          d120: "Sí, de 61 a 120 días",
+          more: "Sí, más de 120 días",
+        },
+      },
+      lates: {
+        text: "¿Cuál fue tu peor atraso en los últimos dos años?",
+        options: {
+          never: "No me atrasé",
+          d8: "Hasta 8 días",
+          d30: "De 9 a 30 días",
+          d60: "De 31 a 60 días",
+          more: "Más de 60 días, o una deuda castigada o refinanciada",
+        },
+      },
+      applications: {
+        text: "¿Cuántos créditos o tarjetas pediste en los últimos 6 meses?",
+        help: "Cuenta también las solicitudes que te rechazaron.",
+        options: { "0": "Ninguno", "1": "Uno", "2": "Dos o tres", "4": "Cuatro o más" },
+      },
+      bill: {
+        text: "¿Tienes algún recibo de celular, internet o servicios sin pagar?",
+        help: "Piensa también en líneas que dejaste de usar.",
+        options: { no: "No", unsure: "No tengo la certeza", yes: "Sí" },
       },
       situations: {
         text: "¿Cuáles de estas situaciones vives hoy?",
         help: "Marca todas las que apliquen. Son más comunes de lo que parecen.",
         options: {
-          junta: "Participo en una junta o pandero",
-          gota: "Debo a un prestamista gota a gota o a una app que no conozco bien",
-          lentName: "Saqué un préstamo o presté mi tarjeta para ayudar a alguien",
-          guarantor: "Soy aval o garante de otra persona",
+          payroll: "Trabajo en planilla y recibo grati",
+          independent: "Trabajo por mi cuenta, sin boleta de pago",
           minimum: "Varios meses pago solo el mínimo de mi tarjeta",
           cashOut: "Retiro efectivo con mi tarjeta de crédito",
+          lentName: "Saqué un préstamo o presté mi tarjeta para ayudar a alguien",
+          guarantor: "Soy aval o garante de otra persona",
+          junta: "Participo en una junta o pandero",
+          gota: "Debo a un prestamista gota a gota o a una app que no conozco bien",
           dollars: "Tengo deudas en dólares y gano en soles",
         },
       },
-      late: {
-        text: "¿Cómo vas con tus pagos?",
-        options: {
-          now: "Hoy tengo un pago vencido",
-          past: "Estoy al día, pero me atrasé en el último año",
-          never: "No me he atrasado en el último año",
-        },
-      },
-      use: { text: "¿Cuánto usas de tus tarjetas?", help: "Suma todas, incluidas las de tienda. Un monto aproximado sirve.", options: {} },
-      load: {
-        text: "¿Qué parte de tu ingreso mensual se va en cuotas?",
-        options: { low: "Menos de la tercera parte", mid: "Entre la tercera parte y la mitad", high: "Más de la mitad" },
-      },
-      lenders: {
-        text: "¿Con cuántas entidades tienes deudas hoy?",
-        help: "Cuenta bancos, cajas, financieras y tarjetas de tienda.",
-        options: { "0": "Ninguna", "1": "Una", "2": "Dos o tres", "4": "Cuatro o más" },
-      },
-      bill: {
-        text: "¿Tienes algún recibo de celular, internet o servicios sin pagar?",
-        help: "Piensa también en líneas que dejaste de usar.",
-        options: { yes: "Sí", unsure: "No tengo la certeza", no: "No" },
-      },
-      report: {
-        text: "¿Revisaste tu reporte de crédito en el último año?",
-        options: { yes: "Sí, y todo estaba bien", error: "Sí, y encontré un error", no: "No" },
-      },
       goal: {
-        text: "¿Para qué quieres un mejor crédito?",
+        text: "¿Para qué quieres un mejor puntaje?",
         options: {
           first: "Conseguir mi primera o una mejor tarjeta",
           home: "Comprar un departamento o una casa",
@@ -91,199 +130,201 @@ export const es: Content = {
   },
   result: {
     label: "Tu resultado",
-    titles: {
-      urgent: "Hay algo que atender primero",
-      starting: "Estás a tiempo de empezar bien",
-      improving: "Vas bien, con puntos por mejorar",
-      solid: "Tu crédito está bien encaminado",
+    title: "Tu puntaje estimado",
+    scale: "de 999",
+    range: (low, high) => `Rango estimado: entre ${low} y ${high}.`,
+    bands: {
+      veryLow: { name: "Muy bajo", meaning: "Hoy sería difícil que te aprueben un crédito formal. Lo primero es resolver los atrasos." },
+      low: { name: "Bajo", meaning: "Las entidades pueden verte como un riesgo o tener poca información sobre ti." },
+      fair: { name: "Regular", meaning: "Podrías acceder a algunos productos, quizá con líneas menores o tasas más altas." },
+      good: { name: "Bueno", meaning: "Es el nivel desde el que suelen abrirse las tarjetas y los préstamos de los bancos." },
+      excellent: { name: "Excelente", meaning: "Tu perfil muestra poco riesgo. Tienes más poder para comparar y negociar tasas." },
     },
-    factors: "Tus factores",
-    plan: "Tu plan",
-    planHelp: "De mayor a menor impacto, con el momento para hacerlo.",
-    impact: { high: "Impacto alto", medium: "Impacto medio", gradual: "Impacto gradual" },
+    thinFile: "Como aún no tienes créditos, hay poca información y tu puntaje real puede variar bastante o no existir todavía.",
+    factors: "De dónde sale tu puntaje",
+    factorsHelp: "Puntos que sumas en cada factor. Un atraso serio también limita el total.",
+    points: (points, max) => `${points} de ${max}`,
+    plan: "Cómo subirlo",
+    planHelp: "Primero lo urgente y luego lo que más puntos suma.",
+    gain: (points) => `Hasta +${points} puntos`,
     when: { week: "Esta semana", month: "Este mes", quarter: "Próximos 3 meses" },
-    levels: {
-      good: "Bien",
-      overdue: "Atención hoy",
-      recovering: "En recuperación",
-      noHistory: "Sin historial todavía",
-      noCard: "Sin tarjeta",
-      percent: (percent) => `${percent}% de tu línea`,
-      starting: "Por empezar",
-      short: "Historial corto",
-      building: "En construcción",
-      noDebt: "Sin deudas",
-      heavy: "Carga alta",
-      watch: "Para vigilar",
-      unpaidBill: "Recibo pendiente",
-      illegalLender: "Riesgo para ti",
-      toConfirm: "Por confirmar",
-    },
     advice: {
       gota: {
         title: "Sal del gota a gota con ayuda",
-        detail: () =>
-          "Tu seguridad va primero. Si hay amenazas, denuncia gratis y en confidencia al 1818 y guarda mensajes y comprobantes. En peligro inmediato, llama al 105. No tomes otro préstamo informal para pagar este.",
+        detail:
+          "No cambia tu puntaje, pero tu seguridad va primero. Si hay amenazas, denuncia gratis y en confidencia al 1818 y guarda mensajes y comprobantes. En peligro inmediato, llama al 105.",
       },
       overdue: {
         title: "Ponte al día con el pago vencido",
-        detail: () =>
+        detail:
           "Si no puedes pagar todo, llama a la entidad antes de que el atraso crezca y pregunta si puedes reprogramar. Si cumples las condiciones de la SBS, una reprogramación no daña tu calificación. Pide todo por escrito.",
       },
       bill: {
         title: "Paga el recibo pendiente",
-        detail: () =>
+        detail:
           "Las empresas de telefonía y servicios también pueden reportarte. Guarda el comprobante y pide una constancia de no adeudo.",
       },
-      reportError: {
-        title: "Reclama el error de tu reporte",
-        detail: () =>
-          "Presenta el reclamo a la entidad que reportó la deuda y a la central de riesgo. Adjunta tus comprobantes de pago.",
-      },
-      noNewDebt: {
-        title: "No tomes más deuda por ahora",
-        detail: () =>
-          "Más de la mitad de tu ingreso ya está comprometido. Ordena tus deudas por TCEA y dirige cualquier extra a la más cara.",
-      },
-      usageHigh: {
-        title: "Baja el uso de tu línea",
-        detail: ({ percent, excess }) =>
-          `Usas el ${percent}%. Para llegar al 30% tendrías que reducir tu deuda en unos S/\u00a0${excess}. Prueba la calculadora de abajo para ver cuánto demorarías.`,
-      },
       usage: {
-        title: "Acerca el uso de tu línea al 30%",
-        detail: ({ percent, excess }) => `Usas el ${percent}%. Te faltan unos S/\u00a0${excess} por pagar para llegar al 30%.`,
+        title: "Baja tu deuda de tarjetas al 30% de tu línea",
+        detail:
+          "Paga más que el mínimo y evita compras nuevas hasta llegar. Con la calculadora de abajo puedes ver cuánto demorarías.",
       },
       streak: {
         title: "Protege tu racha de pagos",
-        detail: () =>
-          "Activa el débito automático o una alarma unos días antes de vencer. Cada mes al día suma a tu historial.",
+        detail:
+          "Tu atraso pesa menos con el tiempo si no se repite. Activa el débito automático o una alarma unos días antes de vencer.",
+      },
+      applications: {
+        title: "Haz una pausa en las solicitudes",
+        detail: "Varias solicitudes seguidas pueden parecer urgencia de dinero. Espera unos 6 meses antes de pedir otro crédito.",
       },
       lentName: {
         title: "Toma el control de la deuda que está a tu nombre",
-        detail: () =>
+        detail:
           "Para el banco, quien debe eres tú. Pide a esa persona que te pague unos días antes del vencimiento y paga tú directo a la entidad. Si es una tarjeta, baja el límite o bloquéala.",
       },
       startSmall: {
         title: "Empieza con un solo producto",
-        detail: () =>
+        detail:
           "Compara tarjetas de línea baja. Cada banco debe tener al menos una sin membresía, así que pregunta por ella. Úsala para un gasto fijo, como tu recarga, y paga el total cada mes.",
       },
       minimum: {
         title: "Paga más que el mínimo",
-        detail: () =>
-          "Te evita el atraso, pero el resto sigue generando intereses y mantiene alta tu línea usada. Fija un monto mayor y repítelo cada mes, aunque sean S/\u00a050 más.",
+        detail:
+          "El mínimo te evita el atraso, pero el resto sigue generando intereses y mantiene alta tu línea usada. Fija un monto mayor, aunque sean S/\u00a050 más.",
       },
       guarantor: {
         title: "Revisa el préstamo que garantizas",
-        detail: () =>
+        detail:
           "Si la otra persona no paga, te toca a ti, y el préstamo aparece en tu historial. Pídele el cronograma y una captura de cada pago.",
       },
       cashOut: {
         title: "Deja de retirar efectivo con la tarjeta",
-        detail: () =>
+        detail:
           "Pagas intereses desde el día del retiro, aunque lo devuelvas pronto. Si necesitas efectivo seguido, compara la TCEA de un préstamo en tu banco o caja.",
       },
-      fewerDebts: {
-        title: "Reduce el número de deudas",
-        detail: () =>
-          "Termina primero la de menor saldo o consulta por una consolidación. Acéptala solo si la TCEA baja.",
-      },
-      budget: {
-        title: "Haz espacio en tu presupuesto",
-        detail: () =>
-          "Tus cuotas ya ocupan más de la tercera parte de tu ingreso. Evita sumar otra, también en campaña escolar, Fiestas Patrias o Navidad, hasta terminar una de las actuales.",
+      fewerLenders: {
+        title: "Reduce el número de entidades",
+        detail:
+          "Termina primero la deuda de menor saldo o consulta por una consolidación. Acéptala solo si la TCEA baja.",
       },
       dollars: {
         title: "Cuida tu deuda en dólares",
-        detail: () =>
+        detail:
           "Si sube el tipo de cambio, tu cuota en soles también. Paga primero lo que debes en dólares y pasa a soles las suscripciones que puedas.",
-      },
-      checkReport: {
-        title: "Pide tu reporte gratis",
-        detail: () => "Así confirmas que tus deudas estén bien registradas y que nadie usó tu nombre. Tienes los enlaces más abajo.",
       },
       oldBills: {
         title: "Confirma que no debas recibos antiguos",
-        detail: () =>
+        detail:
           "Revisa líneas de celular o servicios que cancelaste. Una deuda pequeña olvidada puede aparecer en tu reporte.",
       },
       grati: {
         title: "Dale un destino a tu próxima grati",
-        detail: () =>
+        detail:
           "Llega a mediados de julio y de diciembre. Decide desde hoy qué parte irá a tu deuda más cara, antes de que se vaya en compras.",
       },
       proveIncome: {
         title: "Arma la prueba de tus ingresos",
-        detail: () =>
-          "Sin boleta de pago también puedes demostrar lo que ganas. Junta tus recibos por honorarios o boletas de venta y tus estados de cuenta de los últimos meses. Deposita tus ventas en una misma cuenta para que se vea el patrón.",
+        detail:
+          "No cambia tu puntaje, pero el banco también evalúa lo que ganas. Junta tus recibos por honorarios o boletas de venta y tus estados de cuenta, y cobra en una misma cuenta para que se vea el patrón.",
       },
       patience: {
         title: "Dale tiempo a tu historial",
-        detail: () => "Mantén tu primer producto al día y evita pedir varios créditos a la vez.",
+        detail: "Mantén tu primer producto al día y abierto. La antigüedad suma sola, mes a mes.",
       },
       junta: {
         title: "Que tu junta no sea tu único plan",
-        detail: () =>
-          "Te ayuda a ahorrar con disciplina, pero no la supervisa ninguna entidad y normalmente tus aportes no se reportan, así que no construyen historial. Cuando te toque el pozo, úsalo para bajar una deuda cara o abrir un ahorro.",
+        detail:
+          "Te ayuda a ahorrar, pero normalmente tus aportes no se reportan y no suben tu puntaje. Cuando te toque el pozo, úsalo para bajar una deuda cara o abrir un ahorro.",
       },
       keepGoing: {
-        title: "Mantén lo que haces",
-        detail: () => "Paga a tiempo, cuida el uso de tu línea y revisa tu reporte una vez al año.",
+        title: "Cuida lo que ya tienes",
+        detail: "Paga a tiempo, mantén bajo el uso de tu línea y revisa tu reporte una vez al año.",
       },
     },
     goalTitle: "Pensando en tu meta",
     goals: {
       first:
-        "Antes de pedir una tarjeta, revisa tu reporte y elige una sola solicitud. Compara la TCEA y la membresía, no solo los descuentos.",
-      home: "Para un crédito hipotecario suelen mirar tu orden de varios años. Baja tus deudas de consumo, junta la cuota inicial en una cuenta a tu nombre y conserva la prueba de tus ingresos.",
+        "Muchas guías hablan de unos 700 puntos para una tarjeta básica, aunque cada banco decide. Elige una sola solicitud y compara la TCEA y la membresía, no solo los descuentos.",
+      home: "Las guías hablan de unos 700 puntos y un perfil sin atrasos para un hipotecario. Baja tus deudas de consumo, junta la cuota inicial en una cuenta a tu nombre y guarda la prueba de tus ingresos.",
       business:
         "Separa la plata del negocio de la tuya, aunque sea con dos cuentas. Registra tus ventas y compara bancos, cajas municipales y financieras antes de firmar.",
       debtFree:
         "Haz una lista con cada deuda, su TCEA y su cuota. Paga a tiempo todas y pon cualquier extra en la más cara hasta terminarla. Luego pasa a la siguiente.",
     },
     disclaimer:
-      "Esta evaluación es una guía educativa. No es tu score oficial ni predice si un banco te aprobará. El orden de los consejos es un criterio nuestro, porque las centrales no publican cuánto pesa cada factor.",
-    copy: "Copiar mi plan",
+      "Es una estimación educativa, no tu puntaje oficial. Las centrales de riesgo no publican su fórmula y cada una puede darte un número distinto. Los cambios en puntos también son aproximados y no son inmediatos.",
+    copy: "Copiar mi resultado",
+    copyScore: (score, low, high) => `Mi puntaje crediticio estimado: ${score} de 999 (entre ${low} y ${high})`,
     copied: "Copiado. Pégalo en tus notas o en WhatsApp.",
-    copyFailed: "Tu navegador no permitió copiar. Selecciona el texto del plan.",
+    copyFailed: "Tu navegador no permitió copiar. Selecciona el texto del resultado.",
     edit: "Cambiar respuestas",
     restart: "Empezar de nuevo",
   },
   factors: {
-    title: "Los 5 factores que mueven tu crédito",
-    lead: "El score de Infocorp va de 0 a 999 y estima qué tan probable es que cumplas tus pagos durante el próximo año. Un número más alto indica menos riesgo.",
+    title: "Los 5 factores de tu puntaje",
+    lead: "El score estima qué tan probable es que cumplas tus pagos durante el próximo año. Un número más alto indica menos riesgo. Así reparte los puntos nuestra estimación.",
+    weight: (percent) => `${percent}% del puntaje`,
     items: {
       payments: {
         name: "Pagos a tiempo",
-        why: "Los atrasos son una señal de riesgo y quedan en tu historial.",
+        why: "Es lo que más pesa. Importa cuántos días te atrasaste y qué tan reciente fue. También cuentan los recibos impagos que las empresas reportan.",
         tip: "Programa el pago unos días antes del vencimiento.",
       },
-      usage: {
-        name: "Uso de tu línea",
-        why: "Importa cuánto debes frente al límite de tus tarjetas.",
+      debt: {
+        name: "Deuda y uso de tu línea",
+        why: "Importa cuánto debes frente al límite de tus tarjetas. Estar cerca del tope se asocia con más riesgo.",
         tip: "Trata de no pasar del 30% de tu línea.",
       },
       history: {
-        name: "Tiempo e historial",
-        why: "Con poca información hay menos para evaluarte, aunque nunca te hayas atrasado.",
-        tip: "Empieza con un producto pequeño y págalo completo.",
+        name: "Antigüedad",
+        why: "Con pocos meses de historial hay menos para evaluarte, aunque nunca te hayas atrasado.",
+        tip: "Mantén abierta y al día tu tarjeta más antigua.",
       },
-      load: {
-        name: "Carga de deuda",
-        why: "Cuentan el monto que debes y con cuántas entidades.",
-        tip: "Antes de pedir otro crédito, suma todas tus cuotas del mes.",
+      mix: {
+        name: "Entidades y tipos de crédito",
+        why: "Pagar bien distintos créditos ayuda. Deber a muchas entidades o retirar efectivo con la tarjeta resta.",
+        tip: "No tomes un crédito solo para sumar variedad.",
       },
-      outside: {
-        name: "Deudas fuera del banco",
-        why: "Un recibo de celular o de servicios sin pagar también puede aparecer en tu reporte.",
-        tip: "Al cancelar un servicio, pide la constancia de que no debes nada.",
+      applications: {
+        name: "Solicitudes recientes",
+        why: "Pedir varios créditos en poco tiempo puede leerse como una necesidad urgente de dinero.",
+        tip: "Compara primero y presenta una sola solicitud.",
       },
+    },
+    method: {
+      title: "Cómo lo calculamos",
+      text: "Infocorp y las demás centrales no publican cuánto pesa cada factor. Usamos los pesos públicos de FICO, el score más conocido de Estados Unidos, y los ajustamos con lo que muestran un análisis del Banco Central de Reserva del Perú y un estudio de la Universidad ESAN. Los límites por atraso y los puntos dentro de cada factor son criterio nuestro. Los rangos de bajo a excelente son referencias del mercado, no cortes oficiales.",
+    },
+  },
+  record: {
+    title: "Qué entra en tu historial crediticio",
+    lead: "Es el registro de cómo manejas lo que te prestan. El puntaje resume ese registro en un número.",
+    inside: {
+      title: "Sí entra",
+      items: [
+        "Tarjetas de crédito, su línea y lo que debes en ellas",
+        "Préstamos personales, vehiculares, hipotecarios y de negocio",
+        "Días de atraso y tu categoría en la SBS",
+        "Préstamos en los que eres aval",
+        "Deudas de telefonía, servicios y comercios, si la empresa las reporta",
+        "Protestos y las entidades que consultaron tu historial",
+      ],
+    },
+    outside: {
+      title: "Normalmente no entra",
+      items: [
+        "Tu sueldo: el banco lo evalúa aparte",
+        "Tus ahorros y tu tarjeta de débito",
+        "Las juntas o panderos",
+        "Lo que mueves por Yape o Plin",
+        "Deudas con familiares, amigos o prestamistas informales",
+      ],
     },
   },
   life: {
     title: "El crédito en la vida real",
-    lead: "Nadie aprende esto en el colegio. Así funcionan las situaciones que aparecen en la familia, el barrio y el trabajo.",
+    lead: "Pocas veces se enseña en el colegio. Así funcionan las situaciones que aparecen en la familia, el barrio y el trabajo.",
     cards: [
       {
         name: "La junta o pandero",

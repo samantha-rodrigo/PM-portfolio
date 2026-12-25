@@ -5,7 +5,7 @@
 import { REPORT_LINKS, SOURCES, type Content } from "@/lib/credito/content";
 import { en } from "@/lib/credito/en";
 import { es } from "@/lib/credito/es";
-import { FACTOR_IDS, LANGS, type Lang } from "@/lib/credito/logic";
+import { FACTORS, LANGS, type Lang } from "@/lib/credito/logic";
 import Assessment from "./Assessment";
 import DebtCalculator from "./DebtCalculator";
 import { H2, H3, LEAD, WRAP } from "./styles";
@@ -17,7 +17,7 @@ const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English" };
 export default function ConoceTuCredito() {
   const lang = useLang();
   const content = CONTENT[lang];
-  const { factors, life, calculator, sbs, reports, glossary } = content;
+  const { factors, record, life, calculator, sbs, reports, glossary } = content;
 
   return (
     <div lang={content.locale} className="selection-ink font-display text-ink">
@@ -61,14 +61,42 @@ export default function ConoceTuCredito() {
           <h2 className={H2}>{factors.title}</h2>
           <p className={LEAD}>{factors.lead}</p>
           <ul className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-6">
-            {FACTOR_IDS.map((id, index) => (
+            {FACTORS.map(({ id, weight }, index) => (
               <li key={id} className={index < 3 ? "lg:col-span-2" : "lg:col-span-3"}>
                 <h3 className={H3}>{factors.items[id].name}</h3>
-                <p className="mt-2 leading-[1.6] text-olive">{factors.items[id].why}</p>
+                <p className="mt-2 inline-block rounded-full border-[1.5px] border-ink bg-sun px-3 py-1 text-sm font-semibold">
+                  {factors.weight(weight)}
+                </p>
+                <p className="mt-3 leading-[1.6] text-olive">{factors.items[id].why}</p>
                 <p className="mt-2 font-semibold leading-[1.5]">{factors.items[id].tip}</p>
               </li>
             ))}
           </ul>
+          <div className="mt-12 max-w-[80ch] border-t-[1.5px] border-dashed border-ink pt-6">
+            <h3 className={H3}>{factors.method.title}</h3>
+            <p className="mt-2 leading-[1.6] text-olive">{factors.method.text}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-b-2 border-ink bg-sun">
+        <div className={`${WRAP} py-20`}>
+          <h2 className={H2}>{record.title}</h2>
+          <p className={LEAD}>{record.lead}</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {[record.inside, record.outside].map((list) => (
+              <div key={list.title} className="rounded-[20px] border-2 border-ink bg-paper p-6 sm:p-8">
+                <h3 className={H3}>{list.title}</h3>
+                <ul className="mt-3">
+                  {list.items.map((item) => (
+                    <li key={item} className="border-b-[1.5px] border-dashed border-ink py-3 leading-[1.5] last:border-0">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

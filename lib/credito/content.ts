@@ -1,10 +1,8 @@
 // The shape every language of /conoce-tu-credito must fill in. TypeScript
 // flags a missing question, option or advice in either language.
-import type { AdviceId, FactorId, FactorLabel, Impact, QUESTION_OPTIONS, QuestionId, ResultTitle, Timing } from "./logic";
-import type { Answers } from "./logic";
+import type { AdviceId, BandId, Choice, FactorId, QuestionId, Timing } from "./logic";
 
-type Options<K extends QuestionId> = Record<(typeof QUESTION_OPTIONS)[K][number], string>;
-type Goal = NonNullable<Answers["goal"]>;
+type Options<K extends QuestionId> = Record<Choice<K>, string>;
 export type Card = { name: string; tag: string; text: string; tip: string };
 
 export type Content = {
@@ -19,33 +17,41 @@ export type Content = {
     back: string;
     next: string;
     nothing: string;
-    noCard: string;
-    line: string;
-    debt: string;
-    usage: (percent: number) => string;
-    invalid: string;
     questions: { [K in QuestionId]: { text: string; help?: string; options: Options<K> } };
   };
   result: {
     label: string;
-    titles: Record<ResultTitle, string>;
+    title: string;
+    scale: string;
+    range: (low: number, high: number) => string;
+    bands: Record<BandId, { name: string; meaning: string }>;
+    thinFile: string;
     factors: string;
+    factorsHelp: string;
+    points: (points: number, max: number) => string;
     plan: string;
     planHelp: string;
-    impact: Record<Impact, string>;
+    gain: (points: number) => string;
     when: Record<Timing, string>;
-    levels: Record<Exclude<FactorLabel, "percent">, string> & { percent: (percent: number) => string };
-    advice: Record<AdviceId, { title: string; detail: (n: { percent: number; excess: string }) => string }>;
+    advice: Record<AdviceId, { title: string; detail: string }>;
     goalTitle: string;
-    goals: Record<Goal, string>;
+    goals: Record<Choice<"goal">, string>;
     disclaimer: string;
     copy: string;
+    copyScore: (score: number, low: number, high: number) => string;
     copied: string;
     copyFailed: string;
     edit: string;
     restart: string;
   };
-  factors: { title: string; lead: string; items: Record<FactorId, { name: string; why: string; tip: string }> };
+  factors: {
+    title: string;
+    lead: string;
+    weight: (percent: number) => string;
+    items: Record<FactorId, { name: string; why: string; tip: string }>;
+    method: { title: string; text: string };
+  };
+  record: { title: string; lead: string; inside: { title: string; items: string[] }; outside: { title: string; items: string[] } };
   life: { title: string; lead: string; cards: Card[] };
   calculator: {
     title: string;
@@ -73,6 +79,13 @@ export const REPORT_LINKS = ["https://www.equifax.pe", "https://www.sbs.gob.pe/u
 
 // Source pages are in Spanish, so their names stay the same in both languages.
 export const SOURCES = [
+  { label: "BCRP: qué aumenta el riesgo de incumplimiento con tarjetas", href: "https://www.bcrp.gob.pe/docs/Publicaciones/Reporte-Estabilidad-Financiera/2024/noviembre/ref-noviembre-2024-recuadro-1.pdf" },
+  { label: "Universidad ESAN: modelos de riesgo con clientes bancarizados", href: "https://repositorio.esan.edu.pe/server/api/core/bitstreams/e666a452-e5e0-4d7e-889c-6cc1d866f11d/content" },
+  { label: "myFICO: pesos de los cinco factores (en inglés)", href: "https://www.myfico.com/crediteducation/whatsinyourscore.aspx" },
+  { label: "BBVA: qué mejora tu score", href: "https://www.bbva.pe/blog/mis-finanzas/financiamiento/mejora-tu-score-mejores-prestamos.html" },
+  { label: "Reevalúa: rangos de puntaje de referencia", href: "https://reevalua.com/blog/que-score-necesito-para-prestamo-tarjeta-hipoteca-peru" },
+  { label: "CréditoLab: rangos orientativos del mercado", href: "https://creditolab.com/pe/guias/consultar-reporte-infocorp-gratis-peru-2026" },
+  { label: "Perú Derecho: qué contiene cada reporte", href: "https://peruderecho.org/creditos/como-ver-mi-historial-crediticio-en-peru-reporte-sbs-equifax-y-score-gratis/" },
   { label: "Andina: qué muestra el reporte de Infocorp", href: "https://andina.pe/agencia/noticia-infocorp-factores-determinan-tu-acceso-al-credito-1009767.aspx" },
   { label: "Correo: factores del score según Equifax", href: "https://diariocorreo.pe/miscelanea/nunca-te-atrasaste-y-tu-score-no-es-alto-estas-pueden-ser-las-razones-noticia/" },
   { label: "Correo: categorías de la SBS y días de atraso", href: "https://diariocorreo.pe/economia/la-importancia-de-conocer-la-calificacion-crediticia-para-acceder-a-un-credito-noticia/" },

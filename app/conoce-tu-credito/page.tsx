@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Conoce tu crédito | Samantha Rodrigo",
   description:
-    "Responde unas preguntas cortas y recibe un plan para mejorar tu crédito en Perú. En español e inglés.",
+    "Estima tu puntaje crediticio en Perú, de 0 a 999, y mira cómo subirlo. En español e inglés.",
   path: "/conoce-tu-credito",
   locale: "es_PE",
 });

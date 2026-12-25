@@ -7,7 +7,7 @@ export const en: Content = {
   switchLabel: "Language",
   title: "Know your credit",
   intro:
-    "Answer a few short questions and get a plan built around how credit works in everyday Peru: savings circles, store cards, freelance income and the bonus salaries of July and December.",
+    "Estimate your Peruvian credit score, from 0 to 999, the scale used by Infocorp, the country's best-known credit bureau. Answer up to 12 questions and see what raises it, what lowers it and what to do first.",
   privacy: "We don't ask for your ID number or your name. Your answers never leave your browser.",
   quiz: {
     label: "Assessment",
@@ -15,68 +15,112 @@ export const en: Content = {
     back: "Back",
     next: "Continue",
     nothing: "None of these",
-    noCard: "I don't have a card",
-    line: "Total limit on your cards (S/)",
-    debt: "What you owe on them today (S/)",
-    usage: (percent) => `You're using ${percent}% of your limit.`,
-    invalid: "Enter your limit and your balance as numbers. If you owe nothing, enter 0.",
     questions: {
       time: {
         text: "How long ago did you get your first loan or credit card?",
         help: "Store cards count, and so do loans from banks, cajas (local savings banks) and finance companies.",
-        options: { none: "I don't have one yet", new: "Less than a year ago", mid: "1 to 3 years ago", old: "More than 3 years ago" },
-      },
-      income: {
-        text: "How do you get paid?",
         options: {
-          payroll: "On payroll, with pay slips",
-          receipts: "As a freelancer with receipts, or a registered business",
-          cash: "On my own, in cash or through Yape and Plin",
-          student: "I study or don't have my own income",
+          none: "I don't have one yet",
+          m6: "Less than 6 months ago",
+          m12: "6 months to 1 year ago",
+          y3: "1 to 3 years ago",
+          y7: "3 to 7 years ago",
+          more: "More than 7 years ago",
         },
       },
-      situations: {
-        text: "Which of these apply to you today?",
-        help: "Choose all that apply. They are more common than they seem.",
+      cards: {
+        text: "How many credit cards do you have?",
+        help: "Include store cards and cards you don't use. Leave out debit cards.",
+        options: { "0": "None", "1": "One", "2": "Two", "3": "Three or four", "5": "Five or more" },
+      },
+      line: {
+        text: "What is the total limit across all your cards?",
+        help: "The limit is the most they let you use. A rough range is enough.",
         options: {
-          junta: "I'm in a junta, a savings circle with people I know",
-          gota: "I owe a gota a gota (illegal street lender) or an app I don't know well",
-          lentName: "I took out a loan or lent my card to help someone",
-          guarantor: "I'm the guarantor on someone else's loan",
-          minimum: "I often pay only the minimum on my card",
-          cashOut: "I withdraw cash with my credit card",
-          dollars: "I have debt in dollars and earn in soles",
+          "1k": "Up to S/\u00a01,000",
+          "5k": "S/\u00a01,000 to S/\u00a05,000",
+          "15k": "S/\u00a05,000 to S/\u00a015,000",
+          "40k": "S/\u00a015,000 to S/\u00a040,000",
+          more: "More than S/\u00a040,000",
         },
       },
-      late: {
-        text: "How are your payments going?",
+      use: {
+        text: "How much of that limit do you owe today?",
+        help: "For example, if your limit is S/\u00a010,000 and you owe S/\u00a03,000, you're using 30%.",
         options: {
-          now: "I have an overdue payment today",
-          past: "I'm up to date, but I was late in the past year",
-          never: "I haven't been late in the past year",
+          zero: "Nothing",
+          p10: "Less than 10%",
+          p30: "10% to 30%",
+          p50: "30% to 50%",
+          p80: "50% to 80%",
+          max: "Over 80%, almost at the limit",
         },
       },
-      use: { text: "How much of your card limit are you using?", help: "Add up all your cards, store cards included. A rough amount is fine.", options: {} },
-      load: {
-        text: "How much of your monthly income goes to debt payments?",
-        options: { low: "Less than a third", mid: "Between a third and a half", high: "More than half" },
+      loans: {
+        text: "What other loans are you paying?",
+        help: "Choose all that you have.",
+        options: {
+          personal: "Personal loan",
+          device: "Phone or appliance in installments",
+          car: "Car loan",
+          home: "Mortgage",
+          business: "Business loan",
+        },
       },
       lenders: {
         text: "How many lenders do you owe today?",
         help: "Count banks, cajas, finance companies and store cards.",
+        options: { "0": "None", "1": "One", "2": "Two", "3": "Three", "4": "Four", "5": "Five or more" },
+      },
+      overdue: {
+        text: "Do you have an overdue payment today?",
+        help: "If you have several, choose the one that is most overdue.",
+        options: {
+          no: "No, I'm up to date",
+          d8: "Yes, up to 8 days",
+          d30: "Yes, 9 to 30 days",
+          d60: "Yes, 31 to 60 days",
+          d120: "Yes, 61 to 120 days",
+          more: "Yes, more than 120 days",
+        },
+      },
+      lates: {
+        text: "What was your longest delay in the past two years?",
+        options: {
+          never: "I haven't been late",
+          d8: "Up to 8 days",
+          d30: "9 to 30 days",
+          d60: "31 to 60 days",
+          more: "Over 60 days, or a debt that was written off or refinanced",
+        },
+      },
+      applications: {
+        text: "How many loans or cards did you apply for in the past 6 months?",
+        help: "Count applications that were turned down, too.",
         options: { "0": "None", "1": "One", "2": "Two or three", "4": "Four or more" },
       },
       bill: {
         text: "Do you have any unpaid phone, internet or utility bills?",
         help: "Think about phone lines you stopped using, too.",
-        options: { yes: "Yes", unsure: "I'm not sure", no: "No" },
+        options: { no: "No", unsure: "I'm not sure", yes: "Yes" },
       },
-      report: {
-        text: "Have you checked your credit report in the past year?",
-        options: { yes: "Yes, and everything was right", error: "Yes, and I found a mistake", no: "No" },
+      situations: {
+        text: "Which of these apply to you today?",
+        help: "Choose all that apply. They are more common than they seem.",
+        options: {
+          payroll: "I'm on payroll and get the grati, the July and December bonus salary",
+          independent: "I work for myself, without pay slips",
+          minimum: "I often pay only the minimum on my card",
+          cashOut: "I withdraw cash with my credit card",
+          lentName: "I took out a loan or lent my card to help someone",
+          guarantor: "I'm the guarantor on someone else's loan",
+          junta: "I'm in a junta, a savings circle with people I know",
+          gota: "I owe a gota a gota (illegal street lender) or an app I don't know well",
+          dollars: "I have debt in dollars and earn in soles",
+        },
       },
       goal: {
-        text: "What do you want better credit for?",
+        text: "What do you want a better score for?",
         options: {
           first: "Getting my first card, or a better one",
           home: "Buying an apartment or a house",
@@ -88,191 +132,194 @@ export const en: Content = {
   },
   result: {
     label: "Your result",
-    titles: {
-      urgent: "Something needs your attention first",
-      starting: "You're in time to start well",
-      improving: "You're doing well, with room to improve",
-      solid: "Your credit is on a good path",
+    title: "Your estimated score",
+    scale: "out of 999",
+    range: (low, high) => `Estimated range: ${low} to ${high}.`,
+    bands: {
+      veryLow: { name: "Very low", meaning: "It would be hard to get formal credit approved today. Settling late payments comes first." },
+      low: { name: "Low", meaning: "Lenders may see you as a risk, or have little information about you." },
+      fair: { name: "Fair", meaning: "You could qualify for some products, perhaps with lower limits or higher rates." },
+      good: { name: "Good", meaning: "This is the level where bank cards and loans usually start to open up." },
+      excellent: { name: "Excellent", meaning: "Your profile shows little risk. You have more power to compare and negotiate rates." },
     },
-    factors: "Your factors",
-    plan: "Your plan",
-    planHelp: "From most to least impact, with when to do each step.",
-    impact: { high: "High impact", medium: "Medium impact", gradual: "Gradual impact" },
+    thinFile: "Because you have no credit yet, there is little to go on. Your real score could be quite different or not exist yet.",
+    factors: "Where your score comes from",
+    factorsHelp: "The points you earn in each factor. A serious delay also limits the total.",
+    points: (points, max) => `${points} of ${max}`,
+    plan: "How to raise it",
+    planHelp: "What's urgent first, then what adds the most points.",
+    gain: (points) => `Up to +${points} points`,
     when: { week: "This week", month: "This month", quarter: "Next 3 months" },
-    levels: {
-      good: "Good",
-      overdue: "Act today",
-      recovering: "Recovering",
-      noHistory: "No history yet",
-      noCard: "No card",
-      percent: (percent) => `${percent}% of your limit`,
-      starting: "Not started",
-      short: "Short history",
-      building: "Building",
-      noDebt: "No debt",
-      heavy: "Heavy load",
-      watch: "Keep an eye on it",
-      unpaidBill: "Unpaid bill",
-      illegalLender: "Risk to you",
-      toConfirm: "To confirm",
-    },
     advice: {
       gota: {
         title: "Get help leaving the gota a gota",
-        detail: () =>
-          "Your safety comes first. If you are being threatened in Peru, report it for free and in confidence on 1818, and keep messages and receipts. In immediate danger, call 105. Don't take another informal loan to pay this one.",
+        detail:
+          "It doesn't change your score, but your safety comes first. If you are being threatened in Peru, report it for free and in confidence on 1818, and keep messages and receipts. In immediate danger, call 105.",
       },
       overdue: {
         title: "Catch up on the overdue payment",
-        detail: () =>
+        detail:
           "If you can't pay it all, call the lender before the delay grows and ask about rescheduling. If you meet the conditions set by the SBS, Peru's banking regulator, rescheduling doesn't hurt your rating. Get everything in writing.",
       },
       bill: {
         title: "Pay the outstanding bill",
-        detail: () => "Phone and utility companies can report you too. Keep the receipt and ask for a letter saying you owe nothing.",
-      },
-      reportError: {
-        title: "Dispute the mistake in your report",
-        detail: () => "File a claim with the lender that reported the debt and with the credit bureau. Attach your proof of payment.",
-      },
-      noNewDebt: {
-        title: "Take on no more debt for now",
-        detail: () =>
-          "More than half of your income is already committed. Rank your debts by total annual cost (TCEA) and put any extra money toward the most expensive one.",
-      },
-      usageHigh: {
-        title: "Bring down your card balance",
-        detail: ({ percent, excess }) =>
-          `You're using ${percent}%. To reach 30% you would need to pay off about S/\u00a0${excess}. Try the calculator below to see how long that takes.`,
+        detail: "Phone and utility companies can report you too. Keep the receipt and ask for a letter saying you owe nothing.",
       },
       usage: {
-        title: "Move your card use closer to 30%",
-        detail: ({ percent, excess }) => `You're using ${percent}%. Paying off about S/\u00a0${excess} would bring you to 30%.`,
+        title: "Bring your card debt down to 30% of your limit",
+        detail: "Pay more than the minimum and avoid new purchases until you get there. The calculator below shows how long it would take.",
       },
       streak: {
         title: "Protect your payment streak",
-        detail: () => "Turn on automatic payments or set an alarm a few days before the due date. Every month on time adds to your history.",
+        detail: "A past delay matters less over time if it doesn't happen again. Turn on automatic payments or set an alarm a few days before the due date.",
+      },
+      applications: {
+        title: "Take a break from applying",
+        detail: "Several applications in a row can look like an urgent need for money. Wait about 6 months before you apply for more credit.",
       },
       lentName: {
         title: "Take control of the debt in your name",
-        detail: () =>
+        detail:
           "To the bank, you are the one who owes. Ask that person to pay you a few days early, and pay the lender yourself. If it's a card, lower its limit or block it.",
       },
       startSmall: {
         title: "Start with a single product",
-        detail: () =>
+        detail:
           "Compare cards with a low limit. Every card issuer in Peru must offer at least one with no annual fee, so ask for it. Use it for one fixed expense, such as your phone plan, and pay it in full each month.",
       },
       minimum: {
         title: "Pay more than the minimum",
-        detail: () =>
-          "The minimum keeps you from being late, but the rest keeps earning interest and your card use stays high. Set a larger amount and repeat it every month, even if it's only S/\u00a050 more.",
+        detail:
+          "The minimum keeps you from being late, but the rest keeps building interest and your card use stays high. Set a larger amount, even if it's only S/\u00a050 more.",
       },
       guarantor: {
         title: "Check on the loan you guarantee",
-        detail: () =>
+        detail:
           "If the other person doesn't pay, you have to, and the loan shows up in your history. Ask for the payment schedule and a screenshot of each payment.",
       },
       cashOut: {
         title: "Stop withdrawing cash with your card",
-        detail: () =>
-          "You pay interest from the day you withdraw, even if you pay it back quickly. If you often need cash, compare the total cost of a loan at your bank or caja.",
+        detail:
+          "You pay interest from the day you withdraw, even if you pay it back quickly. If you often need cash, compare the total annual cost (TCEA) of a loan at your bank or caja.",
       },
-      fewerDebts: {
-        title: "Cut down the number of debts",
-        detail: () => "Finish the smallest balance first, or ask about consolidating. Accept only if the total annual cost (TCEA) goes down.",
-      },
-      budget: {
-        title: "Make room in your budget",
-        detail: () =>
-          "Debt payments already take more than a third of your income. Avoid adding another, even for back to school, Fiestas Patrias or Christmas, until you finish one.",
+      fewerLenders: {
+        title: "Owe fewer lenders",
+        detail: "Finish the smallest balance first, or ask about consolidating. Accept only if the total annual cost (TCEA) goes down.",
       },
       dollars: {
         title: "Watch your dollar debt",
-        detail: () =>
+        detail:
           "When the exchange rate goes up, so does your payment in soles. Pay off what you owe in dollars first, and move the subscriptions you can to soles.",
-      },
-      checkReport: {
-        title: "Get your free report",
-        detail: () => "It lets you confirm that your debts are recorded correctly and that nobody used your name. The links are further down.",
       },
       oldBills: {
         title: "Make sure you don't owe old bills",
-        detail: () => "Check phone lines or services you canceled. A small forgotten debt can show up in your report.",
+        detail: "Check phone lines or services you canceled. A small forgotten debt can show up in your report.",
       },
       grati: {
         title: "Give your next grati a job",
-        detail: () =>
-          "The grati is the bonus salary paid in mid-July and mid-December. Decide today how much will go to your most expensive debt, before it disappears into shopping.",
+        detail:
+          "It arrives in mid-July and mid-December. Decide today how much will go to your most expensive debt, before it disappears into shopping.",
       },
       proveIncome: {
         title: "Build proof of your income",
-        detail: () =>
-          "You can show what you earn without pay slips. Gather your freelance receipts or sales receipts and your bank statements from recent months. Deposit your sales in one account so the pattern is visible.",
+        detail:
+          "It doesn't change your score, but the bank also looks at what you earn. Gather your freelance or sales receipts and your bank statements, and get paid into one account so the pattern is visible.",
       },
       patience: {
         title: "Give your history time",
-        detail: () => "Keep your first product up to date and avoid applying for several loans at once.",
+        detail: "Keep your first product open and up to date. Its age adds points on its own, month by month.",
       },
       junta: {
         title: "Don't let your junta be your only plan",
-        detail: () =>
-          "It helps you save with discipline, but nobody supervises it and your contributions usually aren't reported, so they don't build credit history. When your turn comes, use the money to pay down expensive debt or start savings.",
+        detail:
+          "It helps you save, but your contributions usually aren't reported and don't raise your score. When your turn comes, use the money to pay down expensive debt or start savings.",
       },
       keepGoing: {
-        title: "Keep doing what you're doing",
-        detail: () => "Pay on time, watch your card use and check your report once a year.",
+        title: "Protect what you've built",
+        detail: "Pay on time, keep your card use low and check your report once a year.",
       },
     },
     goalTitle: "With your goal in mind",
     goals: {
-      first: "Before you apply for a card, check your report and choose a single application. Compare the total annual cost and the annual fee, not only the discounts.",
-      home: "Mortgage lenders tend to look at years of good order. Pay down your consumer debt, save the down payment in an account in your name and keep proof of your income.",
+      first:
+        "Many guides mention around 700 points for a basic card, though each bank decides. Choose a single application and compare the total annual cost and the annual fee, not only the discounts.",
+      home: "Guides mention around 700 points and a record without delays for a mortgage. Pay down your consumer debt, save the down payment in an account in your name and keep proof of your income.",
       business: "Keep business money apart from your own, even if that only means two accounts. Record your sales, and compare banks, cajas and finance companies before you sign.",
       debtFree: "List every debt with its total annual cost and its payment. Pay all of them on time and put anything extra toward the most expensive one until it's gone. Then move to the next.",
     },
     disclaimer:
-      "This assessment is an educational guide. It is not your official score and doesn't predict whether a bank will approve you. The order of the advice is our own judgment, because credit bureaus don't publish how much each factor counts.",
-    copy: "Copy my plan",
+      "This is an educational estimate, not your official score. Credit bureaus don't publish their formula, and each one can give you a different number. The point changes are approximate too, and they don't happen right away.",
+    copy: "Copy my result",
+    copyScore: (score, low, high) => `My estimated Peruvian credit score: ${score} out of 999 (between ${low} and ${high})`,
     copied: "Copied. Paste it into your notes or WhatsApp.",
-    copyFailed: "Your browser didn't allow copying. Select the text of the plan instead.",
+    copyFailed: "Your browser didn't allow copying. Select the text of the result instead.",
     edit: "Change answers",
     restart: "Start over",
   },
   factors: {
-    title: "The 5 factors that move your credit",
-    lead: "The score from Infocorp, Peru's best-known credit report, runs from 0 to 999 and estimates how likely you are to meet your payments over the next year. A higher number means less risk.",
+    title: "The 5 factors in your score",
+    lead: "The score estimates how likely you are to meet your payments over the next year. A higher number means less risk. This is how our estimate divides the points.",
+    weight: (percent) => `${percent}% of the score`,
     items: {
       payments: {
         name: "Paying on time",
-        why: "Late payments are a sign of risk and stay in your history.",
+        why: "This counts the most. What matters is how many days late you were and how recently. Unpaid bills that companies report count too.",
         tip: "Schedule the payment a few days before it's due.",
       },
-      usage: {
-        name: "Use of your limit",
-        why: "What matters is how much you owe compared with your card limits.",
+      debt: {
+        name: "Debt and use of your limit",
+        why: "What matters is how much you owe compared with your card limits. Being close to the limit is linked to higher risk.",
         tip: "Try not to go over 30% of your limit.",
       },
       history: {
-        name: "Time and history",
-        why: "With little information there is less to assess you on, even if you've never been late.",
-        tip: "Start with a small product and pay it in full.",
+        name: "Length of history",
+        why: "With only a few months of history there is less to assess you on, even if you've never been late.",
+        tip: "Keep your oldest card open and up to date.",
       },
-      load: {
-        name: "Debt load",
-        why: "Both the amount you owe and the number of lenders count.",
-        tip: "Before you apply for more credit, add up all your monthly payments.",
+      mix: {
+        name: "Lenders and types of credit",
+        why: "Paying different kinds of credit well helps. Owing many lenders or withdrawing cash with your card takes points away.",
+        tip: "Don't take out a loan just to add variety.",
       },
-      outside: {
-        name: "Debts outside the bank",
-        why: "An unpaid phone or utility bill can show up in your report too.",
-        tip: "When you cancel a service, ask for a letter saying you owe nothing.",
+      applications: {
+        name: "Recent applications",
+        why: "Applying for several loans in a short time can look like an urgent need for money.",
+        tip: "Compare first, then send a single application.",
       },
+    },
+    method: {
+      title: "How we calculate it",
+      text: "Infocorp and the other bureaus don't publish how much each factor counts. We use the public weights of FICO, the best-known score in the United States, and adjust them with what an analysis by Peru's central bank and a study from Universidad ESAN show. The limits for late payments and the points inside each factor are our own judgment. The bands from low to excellent are market references, not official cut-offs.",
+    },
+  },
+  record: {
+    title: "What goes into your credit history",
+    lead: "It is the record of how you handle what you borrow. The score sums up that record in one number.",
+    inside: {
+      title: "It includes",
+      items: [
+        "Credit cards, their limits and what you owe on them",
+        "Personal, car, home and business loans",
+        "Days late and your category with the SBS, Peru's banking regulator",
+        "Loans you guarantee for someone else",
+        "Phone, utility and store debts, if the company reports them",
+        "Formally protested debts, and which lenders checked your history",
+      ],
+    },
+    outside: {
+      title: "It usually leaves out",
+      items: [
+        "Your salary, which the bank looks at separately",
+        "Your savings and your debit card",
+        "Juntas, the savings circles",
+        "Money you move through Yape or Plin, Peru's payment apps",
+        "Debts to family, friends or informal lenders",
+      ],
     },
   },
   life: {
     title: "Credit in real life",
-    lead: "Nobody teaches this in school. Here is how it works when it comes up with family, in the neighborhood and at work.",
+    lead: "Schools rarely teach this. Here is how it works when it comes up with family, in the neighborhood and at work.",
     cards: [
       {
         name: "The junta or pandero",

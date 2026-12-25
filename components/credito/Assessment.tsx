@@ -2,95 +2,44 @@
 
 // The quiz and its result. Answers live in React state only, so nothing is
 // stored or sent anywhere, and switching language keeps them.
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Content } from "@/lib/credito/content";
 import {
   ADVICE,
   evaluate,
-  impactOf,
+  FACTORS,
+  MULTI,
   optionsFor,
-  parseAmount,
   questionsFor,
-  usagePercent,
+  SCALE_MAX,
   type Answers,
-  type Level,
-  type Situation,
+  type MultiQuestionId,
 } from "@/lib/credito/logic";
-import { INPUT, PRIMARY_BUTTON, TEXT_BUTTON } from "./styles";
+import ScoreGauge from "./ScoreGauge";
+import { PRIMARY_BUTTON, TEXT_BUTTON } from "./styles";
 
-const LEVEL_STYLES: Record<Level, string> = {
-  good: "bg-live-green text-ink",
-  watch: "bg-sun text-ink",
-  urgent: "bg-ink text-sun",
-  none: "bg-paper text-ink",
-};
-
-type StepProps = { content: Content; answers: Answers; onAnswer: (change: Partial<Answers>) => void };
-
-function CardUseStep({ content, answers, onAnswer }: StepProps) {
+function MultiStep({
+  id,
+  content,
+  answers,
+  onAnswer,
+}: {
+  id: MultiQuestionId;
+  content: Content;
+  answers: Answers;
+  onAnswer: (change: Partial<Answers>) => void;
+}) {
   const { quiz } = content;
-  const previous = answers.use && answers.use !== "nocard" ? answers.use : undefined;
-  const [line, setLine] = useState(previous ? String(previous.line) : "");
-  const [debt, setDebt] = useState(previous ? String(previous.debt) : "");
-  const [showError, setShowError] = useState(false);
-
-  const use = { line: parseAmount(line), debt: parseAmount(debt) };
-  const valid = use.line > 0 && use.debt >= 0;
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (valid) onAnswer({ use });
-    else setShowError(true);
-  };
-
-  const fields = [
-    { id: "credito-line", label: quiz.line, value: line, set: setLine },
-    { id: "credito-debt", label: quiz.debt, value: debt, set: setDebt },
-  ];
-
-  return (
-    <form onSubmit={submit} noValidate>
-      {fields.map((field) => (
-        <div key={field.id} className="mb-3 max-w-[420px]">
-          <label htmlFor={field.id} className="mb-1 block font-semibold">
-            {field.label}
-          </label>
-          <input
-            id={field.id}
-            inputMode="decimal"
-            autoComplete="off"
-            value={field.value}
-            onChange={(e) => field.set(e.target.value)}
-            className={INPUT}
-          />
-        </div>
-      ))}
-      <p role="status" className="min-h-7 font-semibold">
-        {valid ? quiz.usage(usagePercent(use)!) : showError && quiz.invalid}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-5">
-        <button type="submit" className={PRIMARY_BUTTON}>
-          {quiz.next}
-        </button>
-        <button type="button" onClick={() => onAnswer({ use: "nocard" })} className={TEXT_BUTTON}>
-          {quiz.noCard}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function SituationsStep({ content, answers, onAnswer }: StepProps) {
-  const { quiz } = content;
-  const [picked, setPicked] = useState<Situation[]>(answers.situations ?? []);
-  const options = optionsFor("situations", answers) as Situation[];
-  const chosen = picked.filter((s) => options.includes(s));
+  const [picked, setPicked] = useState<readonly string[]>(answers[id] ?? []);
+  const options = optionsFor(id, answers);
+  const labels: Record<string, string> = quiz.questions[id].options;
+  const chosen = picked.filter((option) => options.includes(option));
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onAnswer({ situations: chosen });
+        onAnswer({ [id]: chosen });
       }}
     >
       <div className="grid gap-2.5 md:grid-cols-2">
@@ -102,10 +51,10 @@ function SituationsStep({ content, answers, onAnswer }: StepProps) {
             <input
               type="checkbox"
               checked={chosen.includes(option)}
-              onChange={(e) => setPicked(e.target.checked ? [...chosen, option] : chosen.filter((s) => s !== option))}
+              onChange={(e) => setPicked(e.target.checked ? [...chosen, option] : chosen.filter((x) => x !== option))}
               className="h-5 w-5 flex-none accent-ink"
             />
-            {quiz.questions.situations.options[option]}
+            {labels[option]}
           </label>
         ))}
       </div>
@@ -116,7 +65,7 @@ function SituationsStep({ content, answers, onAnswer }: StepProps) {
   );
 }
 
-function CopyPlanButton({ content, text }: { content: Content; text: string }) {
+function CopyButton({ content, text }: { content: Content; text: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const { result } = content;
 
@@ -153,39 +102,71 @@ function ResultView({
   onRestart: () => void;
 }) {
   const { result: text, factors } = content;
-  const result = evaluate(answers);
-  const numbers = { percent: result.percent ?? 0, excess: result.excess.toLocaleString(content.locale) };
-  const plan = result.advice.map((id) => ({
+  const { score, low, high, band, factors: shares, steps } = evaluate(answers);
+  const plan = steps.map(({ id, gain }) => ({
     id,
-    tag: `${text.when[ADVICE[id].when]} · ${text.impact[impactOf(id)]}`,
-    title: text.advice[id].title,
-    detail: text.advice[id].detail(numbers),
+    when: text.when[ADVICE[id].when],
+    gain: gain >= 5 ? text.gain(gain) : null,
+    ...text.advice[id],
   }));
   const goal = answers.goal && text.goals[answers.goal];
   const copyText = [
-    `${content.title}: ${text.titles[result.title]}`,
-    ...plan.map((item, index) => `${index + 1}. ${item.title} (${item.tag})\n${item.detail}`),
+    `${text.copyScore(score, low, high)}. ${text.bands[band].name}.`,
+    ...plan.map((item, index) => {
+      const tag = [item.when, item.gain].filter(Boolean).join(", ");
+      return `${index + 1}. ${item.title} (${tag})\n${item.detail}`;
+    }),
     ...(goal ? [`${text.goalTitle}\n${goal}`] : []),
     text.disclaimer,
   ].join("\n\n");
 
   return (
     <>
-      <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[5fr_7fr]">
+      <div className="mt-6 flex flex-wrap items-center gap-x-12 gap-y-6">
+        <div className="flex-[0_1_360px]">
+          <ScoreGauge score={score} low={low} high={high} />
+        </div>
+        <div className="flex-[1_1_300px]">
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="text-[clamp(76px,11vw,128px)] font-bold leading-[0.9] tracking-[-0.05em]">{score}</span>
+            <span className="text-xl font-semibold">{text.scale}</span>
+          </p>
+          <p className="mt-3 inline-block rounded-full border-2 border-ink bg-ink px-4 py-1.5 text-lg font-bold text-sun">
+            {text.bands[band].name}
+          </p>
+          <p className="mt-4 max-w-[52ch] text-lg font-semibold leading-[1.45]">{text.range(low, high)}</p>
+          <p className="mt-1 max-w-[56ch] leading-[1.6] text-olive">
+            {answers.time === "none" ? text.thinFile : text.bands[band].meaning}
+          </p>
+        </div>
+      </div>
+      <p className="mt-7 max-w-[80ch] border-t-[1.5px] border-dashed border-ink pt-5 text-sm leading-[1.6] text-olive">
+        {text.disclaimer}
+      </p>
+
+      <div className="mt-9 grid gap-x-14 gap-y-10 lg:grid-cols-[5fr_7fr]">
         <div>
-          <h3 className="mb-2 font-display text-xl font-bold">{text.factors}</h3>
-          <ul>
-            {result.factors.map((factor) => (
-              <li
-                key={factor.id}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-[1.5px] border-dashed border-ink py-3.5 font-semibold"
-              >
-                {factors.items[factor.id].name}
-                <span className={`rounded-full border-[1.5px] border-ink px-3 py-1 text-sm ${LEVEL_STYLES[factor.level]}`}>
-                  {factor.label === "percent" ? text.levels.percent(numbers.percent) : text.levels[factor.label]}
-                </span>
-              </li>
-            ))}
+          <h3 className="font-display text-xl font-bold">{text.factors}</h3>
+          <p className="mb-4 text-olive">{text.factorsHelp}</p>
+          <ul className="space-y-5">
+            {FACTORS.map(({ id, weight }) => {
+              const max = Math.round((weight / 100) * SCALE_MAX);
+              const share = shares[id];
+              return (
+                <li key={id}>
+                  <p className="mb-1.5 flex flex-wrap justify-between gap-x-4 font-semibold">
+                    <span>{factors.items[id].name}</span>
+                    <span>{text.points(Math.round(share * max), max)}</span>
+                  </p>
+                  <div aria-hidden="true" className="h-3.5 overflow-hidden rounded-full border-[1.5px] border-ink bg-cream">
+                    <div
+                      className={`h-full ${share >= 0.75 ? "bg-live-green" : share >= 0.45 ? "bg-sun" : "bg-ink"}`}
+                      style={{ width: `${share * 100}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           {goal && (
             <div className="mt-8 rounded-[20px] border-2 border-ink bg-sun p-6">
@@ -200,7 +181,12 @@ function ResultView({
           <ol className="space-y-6">
             {plan.map((item) => (
               <li key={item.id}>
-                <p className="text-sm font-semibold text-muted-label">{item.tag}</p>
+                <p className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-muted-label">
+                  {item.gain && (
+                    <span className="rounded-full border-[1.5px] border-ink bg-live-green px-3 py-0.5 text-ink">{item.gain}</span>
+                  )}
+                  {item.when}
+                </p>
                 <h4 className="font-display text-lg font-bold">{item.title}</h4>
                 <p className="max-w-[62ch] leading-[1.6] text-olive">{item.detail}</p>
               </li>
@@ -208,9 +194,8 @@ function ResultView({
           </ol>
         </div>
       </div>
-      <p className="mt-9 max-w-[70ch] text-sm leading-[1.6] text-olive">{text.disclaimer}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <CopyPlanButton key={copyText} content={content} text={copyText} />
+      <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <CopyButton key={copyText} content={content} text={copyText} />
         <button type="button" onClick={onEdit} className={TEXT_BUTTON}>
           {text.edit}
         </button>
@@ -247,6 +232,7 @@ export default function Assessment({ content }: { content: Content }) {
   const questions = questionsFor(answers);
   const id = questions[step];
   const question = quiz.questions[id];
+  const labels: Record<string, string> = question.options;
 
   const onAnswer = (change: Partial<Answers>) => {
     const next = { ...answers, ...change };
@@ -257,7 +243,7 @@ export default function Assessment({ content }: { content: Content }) {
 
   const heading =
     "text-balance font-display font-bold leading-[1.08] tracking-[-0.03em] outline-none " +
-    (done ? "text-[clamp(30px,4vw,44px)]" : "mb-3 mt-5 text-[clamp(26px,3vw,34px)]");
+    (done ? "text-[clamp(26px,3vw,34px)]" : "mb-3 mt-5 text-[clamp(26px,3vw,34px)]");
 
   return (
     <section
@@ -274,7 +260,7 @@ export default function Assessment({ content }: { content: Content }) {
         </>
       )}
       <h2 ref={headingRef} tabIndex={-1} className={heading}>
-        {done ? result.titles[evaluate(answers).title] : question.text}
+        {done ? result.title : question.text}
       </h2>
       {done ? (
         <ResultView
@@ -288,11 +274,9 @@ export default function Assessment({ content }: { content: Content }) {
         />
       ) : (
         <>
-          {question.help && <p className="mb-4 text-olive">{question.help}</p>}
-          {id === "use" ? (
-            <CardUseStep content={content} answers={answers} onAnswer={onAnswer} />
-          ) : id === "situations" ? (
-            <SituationsStep content={content} answers={answers} onAnswer={onAnswer} />
+          {question.help && <p className="mb-4 max-w-[70ch] text-olive">{question.help}</p>}
+          {MULTI.includes(id) ? (
+            <MultiStep key={id} id={id as MultiQuestionId} content={content} answers={answers} onAnswer={onAnswer} />
           ) : (
             <div className="grid gap-2.5">
               {optionsFor(id, answers).map((option) => (
@@ -303,7 +287,7 @@ export default function Assessment({ content }: { content: Content }) {
                   onClick={() => onAnswer({ [id]: option })}
                   className="min-h-12 rounded-xl border-2 border-ink px-4 py-2.5 text-left font-semibold transition-colors hover:bg-sun aria-pressed:bg-sun"
                 >
-                  {(question.options as Record<string, string>)[option]}
+                  {labels[option]}
                 </button>
               ))}
             </div>
