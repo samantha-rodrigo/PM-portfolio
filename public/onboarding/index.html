@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluador de onboarding</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1c1a; --muted: #6a6a64;
+    --line: #e3e1d9; --accent: #2f5d50; --accent-dark: #234539; --accent-soft: #e7f0ed;
+    --good: #2f6b3a; --good-bg: #e2f1e5; --warn: #8a5210; --warn-bg: #f7ebd7;
+    --bad: #9b2c2c; --bad-bg: #f6dfdf; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 15px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 72px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .lead { color: var(--muted); margin: 0; max-width: 680px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 16px 0; }
+  label.lbl { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=number], textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: #fff;
+  }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { min-height: 110px; resize: vertical; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; }
+  .consent input { margin-top: 4px; }
+  .hp { position: absolute; left: -9999px; height: 0; width: 0; overflow: hidden; }
+
+  .crit { border-top: 1px solid var(--line); padding: 16px 0; }
+  .crit:first-child { border-top: none; padding-top: 0; }
+  .crit-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .crit-name { font-weight: 600; }
+  .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .crit-why { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+  details.guide { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+  details.guide summary { cursor: pointer; color: var(--accent); }
+  details.guide ul { margin: 6px 0 0; padding-left: 18px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; }
+  .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: #fff; font-weight: 500; user-select: none; }
+  .scale label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .scale label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .crit textarea { min-height: 60px; margin-top: 10px; font-size: 14px; }
+
+  .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 14px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .progress-text { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  button.btn { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.btn:hover { background: var(--accent-dark); }
+  button.btn:disabled { opacity: .6; cursor: default; }
+  button.btn.ghost { background: #fff; color: var(--accent); }
+  button.btn.ghost:hover { background: var(--accent-soft); }
+  button.btn.small { padding: 6px 10px; font-size: 13px; }
+
+  .err { color: var(--bad); font-size: 14px; margin-top: 10px; display: none; }
+  .status { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  .result-top { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; }
+  @media (max-width: 680px) { .result-top { grid-template-columns: 1fr; } }
+  .ring { width: 160px; height: 160px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .num strong { font-size: 40px; line-height: 1; color: var(--accent); }
+  .ring .num span { font-size: 12px; color: var(--muted); }
+  .verdict { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .verdict-sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .chip.good { background: var(--good-bg); color: var(--good); }
+  .bars { margin-top: 20px; display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 200px 1fr 48px; gap: 12px; align-items: center; font-size: 14px; }
+  @media (max-width: 680px) { .bar-row { grid-template-columns: 1fr 40px; } .bar-row .bar { grid-column: 1 / -1; order: 3; } }
+  .bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar > div.warn { background: #c48a2c; }
+  .bar > div.bad { background: #b84a4a; }
+  .bar-score { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+  ol.recs, ul.strengths { margin: 0; padding-left: 20px; }
+  ol.recs li, ul.strengths li { margin-bottom: 12px; }
+  .rec-title { font-weight: 600; }
+  .rec-detail { color: var(--muted); font-size: 14px; }
+  .effort { font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .effort.quick { background: var(--good-bg); color: var(--good); }
+  .effort.medium { background: var(--warn-bg); color: var(--warn); }
+  .effort.big { background: var(--bad-bg); color: var(--bad); }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Evaluador de onboarding</h1>
+    <p class="lead">Describe el flujo de activación de un producto y recibe una puntuación de 0 a 100, hallazgos por dimensión y recomendaciones priorizadas. Te enviamos el reporte en PDF a tu correo.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <h2>Tus datos</h2>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="name">Nombre *</label>
+          <input type="text" id="name" maxlength="120" autocomplete="name" required>
+        </div>
+        <div>
+          <label class="lbl" for="email">Correo *</label>
+          <input type="email" id="email" maxlength="200" autocomplete="email" required>
+          <div class="hint">Aquí recibirás el PDF con tu puntaje.</div>
+        </div>
+        <div>
+          <label class="lbl" for="company">Empresa (opcional)</label>
+          <input type="text" id="company" maxlength="120" autocomplete="organization">
+        </div>
+        <div>
+          <label class="lbl" for="role">Cargo (opcional)</label>
+          <input type="text" id="role" maxlength="120" autocomplete="organization-title">
+        </div>
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>Acepto que guarden mi nombre, correo, empresa, cargo y los resultados de esta evaluación para enviarme el reporte y mejorar esta herramienta. Puedo pedir que borren mis datos escribiendo a samantha@samantharodrigo.com. *</span>
+      </label>
+      <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+    </div>
+
+    <div class="card">
+      <h2>Producto y flujo</h2>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="product">Nombre del producto *</label>
+          <input type="text" id="product" maxlength="120" placeholder="Ej: App de ahorro para estudiantes">
+        </div>
+        <div>
+          <label class="lbl" for="segment">Usuario al que sirve</label>
+          <input type="text" id="segment" maxlength="160" placeholder="Ej: estudiantes sin historial bancario">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="url">Link del onboarding (opcional)</label>
+          <input type="text" id="url" maxlength="300" placeholder="https://...">
+          <div class="hint">Se guarda como referencia de la página evaluada.</div>
+        </div>
+        <div>
+          <label class="lbl" for="fields">Campos que pide en total</label>
+          <input type="number" id="fields" min="0" max="200" placeholder="Ej: 9">
+        </div>
+      </div>
+      <label class="lbl" for="steps">Pasos del flujo, uno por línea *</label>
+      <textarea id="steps" maxlength="6000" placeholder="Ej:&#10;Pantalla de bienvenida con la propuesta de valor&#10;Correo y contraseña&#10;Datos personales&#10;Verificación de identidad&#10;Pantalla de éxito"></textarea>
+      <div class="hint" id="stepCount">0 pasos detectados</div>
+    </div>
+
+    <div class="card">
+      <h2>Califica cada dimensión</h2>
+      <p class="hint" style="margin-top:0">1 es muy malo, 3 es aceptable y 5 es excelente. Escribe la evidencia: qué viste exactamente.</p>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="progress-text" id="progressText">0 de 9 dimensiones calificadas</div>
+      <div id="criteria" style="margin-top:10px"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit" id="submitBtn">Generar evaluación y enviar PDF</button>
+    </div>
+    <div class="err" id="formErr"></div>
+    <div class="status" id="status"></div>
+  </form>
+
+  <section class="card hidden" id="resultCard">
+    <h2>Resultado</h2>
+    <div class="result-top">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#e3e1d9" stroke-width="12"></circle>
+          <circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#2f5d50" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 327"></circle>
+        </svg>
+        <div class="num"><strong id="ringNum">0</strong><span>de 100</span></div>
+      </div>
+      <div>
+        <p class="verdict" id="verdict"></p>
+        <p class="verdict-sub" id="verdictSub"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="two-col">
+      <div>
+        <h2>Qué funciona</h2>
+        <ul class="strengths" id="strengths"></ul>
+      </div>
+      <div>
+        <h2>Mejoras por prioridad</h2>
+        <ol class="recs" id="recs"></ol>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" type="button" id="pdfBtn">Descargar PDF</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Modelo de evaluación (9 dimensiones, pesos suman 100)
+============================================================ */
+const AREA_NAMES = { activacion: "Activación", friccion: "Fricción", confianza: "Confianza", experiencia: "Experiencia" };
+
+const CRITERIA = [
+  { id: "value", area: "activacion", weight: 14, name: "Propuesta de valor en el primer paso",
+    why: "¿El usuario entiende qué gana antes de pedirle datos?",
+    guide: { 1: "No hay beneficio visible; se pide registrarse de inmediato.", 3: "Se menciona el beneficio, pero en términos genéricos.", 5: "Beneficio concreto y medible en la primera pantalla, con una sola acción." },
+    fix: "Muestra un beneficio concreto y medible en la primera pantalla, con una sola acción principal. Por ejemplo, \"Tu primer límite en 2 minutos\" en vez de \"Bienvenido\".", effort: "quick" },
+  { id: "length", area: "friccion", weight: 14, name: "Longitud del camino hasta el valor",
+    why: "Cada paso extra baja la conversión. Lo ideal es llegar al primer valor con los pasos mínimos.",
+    guide: { 1: "Más de 7 pasos antes de cualquier resultado.", 3: "Entre 4 y 5 pasos, con algunos innecesarios.", 5: "3 pasos o menos hasta el primer resultado." },
+    fix: "Reduce pasos. Mueve lo que no bloquea el primer valor (perfil completo, preferencias, invitaciones) después de la activación y usa valores por defecto razonables.", effort: "medium" },
+  { id: "fields", area: "friccion", weight: 10, name: "Pedido de datos mínimo",
+    why: "Solo se piden datos que se necesitan en ese momento.",
+    guide: { 1: "Pide casi todo de una vez, incluidos datos no esenciales.", 3: "Algunos campos podrían esperar al siguiente paso.", 5: "Solo lo indispensable en cada pantalla; el resto es progresivo." },
+    fix: "Elimina campos que no bloquean la primera acción y pide el resto de forma progresiva, cuando el usuario ya ve valor.", effort: "quick" },
+  { id: "progress", area: "friccion", weight: 8, name: "Progreso visible",
+    why: "El usuario sabe cuánto falta y por qué le conviene seguir.",
+    guide: { 1: "Sin indicador de avance.", 3: "Hay un indicador, pero no dice cuánto falta.", 5: "Indicador de pasos y una estimación de tiempo honesta." },
+    fix: "Agrega un indicador de pasos (\"Paso 2 de 4\") y una estimación de tiempo realista.", effort: "quick" },
+  { id: "errors", area: "friccion", weight: 8, name: "Errores y recuperación",
+    why: "Si algo falla, el usuario sabe qué hacer sin perder lo que ya avanzó.",
+    guide: { 1: "Errores genéricos y se pierde el progreso al fallar.", 3: "El error es claro, pero obliga a empezar de nuevo.", 5: "Error específico en el campo, progreso guardado y salida clara." },
+    fix: "Guarda el progreso en cada paso, muestra el error junto al campo con la causa exacta y ofrece una salida, como reintentar más tarde.", effort: "medium" },
+  { id: "clarity", area: "experiencia", weight: 8, name: "Claridad y microcopy",
+    why: "Las instrucciones son cortas, concretas y sin jerga.",
+    guide: { 1: "Etiquetas técnicas o ambiguas.", 3: "Se entiende, pero hay términos que el usuario no conoce.", 5: "Ejemplos en cada campo y lenguaje cotidiano." },
+    fix: "Reemplaza etiquetas genéricas por ejemplos y explica en una línea para qué sirve cada dato.", effort: "quick" },
+  { id: "trust", area: "confianza", weight: 12, name: "Confianza y seguridad",
+    why: "Sobre todo en fintech o con datos sensibles: se explica por qué se pide cada dato y qué pasa con él.",
+    guide: { 1: "Pide documentos o dinero sin explicar nada.", 3: "Hay política de privacidad, pero no en el paso donde se pide.", 5: "Explicación en el mismo paso, con control para el usuario." },
+    fix: "Agrega una línea en el paso donde aparece el pedido: qué dato es, para qué sirve y cuánto tiempo se guarda.", effort: "quick" },
+  { id: "aha", area: "activacion", weight: 12, name: "Momento de valor (aha)",
+    why: "¿Hay un momento en el que el usuario ve el valor real del producto durante el onboarding?",
+    guide: { 1: "El valor aparece solo después de terminar todo.", 3: "Hay un resultado, pero llega tarde o es poco visible.", 5: "El usuario ve su primer resultado antes del último paso." },
+    fix: "Mueve el primer resultado visible al principio del flujo, aunque sea parcial o de ejemplo.", effort: "big" },
+  { id: "mobile", area: "experiencia", weight: 4, name: "Experiencia móvil",
+    why: "La mayoría de los registros ocurre en el celular.",
+    guide: { 1: "Campos pequeños, teclado incorrecto o botones difíciles de tocar.", 3: "Funciona, pero con pasos incómodos en pantalla chica.", 5: "Teclado correcto por campo, botones grandes y sin pasos que requieran computadora." },
+    fix: "Usa el teclado correcto para cada campo (numérico, correo, teléfono), botones grandes y evita pedir subir archivos sin alternativa.", effort: "quick" }
+];
+
+/* ============================================================
+   Utilidades
+============================================================ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function verdictFor(score) {
+  if (score >= 85) return ["Excelente", "El flujo lleva al valor con poca fricción. Afina detalles y prueba cambios de copy."];
+  if (score >= 70) return ["Bueno", "Hay una base sólida. Las mejoras de la lista pueden subir la activación de forma visible."];
+  if (score >= 50) return ["Regular", "Hay fricción relevante. Atiende primero las recomendaciones de prioridad alta."];
+  return ["Débil", "Es probable que el flujo pierda a muchos usuarios antes del valor. Conviene rediseñarlo desde el primer paso."];
+}
+
+function effortLabel(e) {
+  return { quick: ["quick", "Rápido"], medium: ["medium", "Medio"], big: ["big", "Estructural"] }[e];
+}
+
+/* ============================================================
+   Construcción del formulario
+============================================================ */
+function buildCriteria() {
+  const wrap = $("criteria");
+  wrap.innerHTML = "";
+  CRITERIA.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "crit";
+    div.innerHTML = `
+      <div class="crit-top">
+        <span class="crit-name">${esc(c.name)}</span>
+        <span class="pill">${esc(AREA_NAMES[c.area])} · peso ${c.weight}</span>
+      </div>
+      <div class="crit-why">${esc(c.why)}</div>
+      <details class="guide">
+        <summary>Cómo se ve cada nivel</summary>
+        <ul>
+          <li><strong>1:</strong> ${esc(c.guide[1])}</li>
+          <li><strong>3:</strong> ${esc(c.guide[3])}</li>
+          <li><strong>5:</strong> ${esc(c.guide[5])}</li>
+        </ul>
+      </details>
+      <div class="scale" role="radiogroup" aria-label="${esc(c.name)}">
+        ${[1,2,3,4,5].map(n => `
+          <label>
+            <input type="radio" name="score-${c.id}" value="${n}">
+            <span>${n}</span>
+          </label>`).join("")}
+      </div>
+      <textarea id="note-${c.id}" maxlength="600" placeholder="Evidencia: qué viste en el flujo (pantalla, texto, paso)"></textarea>
+    `;
+    wrap.appendChild(div);
+  });
+  wrap.addEventListener("change", updateProgress);
+  wrap.addEventListener("input", updateProgress);
+}
+
+function getScores() {
+  const out = {};
+  CRITERIA.forEach(c => {
+    const checked = document.querySelector(`input[name="score-${c.id}"]:checked`);
+    out[c.id] = checked ? parseInt(checked.value, 10) : null;
+  });
+  return out;
+}
+
+function updateProgress() {
+  const scores = getScores();
+  const done = Object.values(scores).filter(v => v !== null).length;
+  $("progressBar").style.width = (done / CRITERIA.length * 100) + "%";
+  $("progressText").textContent = `${done} de ${CRITERIA.length} dimensiones calificadas`;
+}
+
+function countSteps() {
+  const n = $("steps").value.split("\n").filter(l => l.trim().length > 0).length;
+  $("stepCount").textContent = `${n} ${n === 1 ? "paso detectado" : "pasos detectados"}`;
+  return n;
+}
+$("steps").addEventListener("input", countSteps);
+
+/* ============================================================
+   Puntaje
+============================================================ */
+function computeScore(scores) {
+  let total = 0;
+  const areaTotals = {}, areaMax = {};
+  CRITERIA.forEach(c => {
+    const frac = (scores[c.id] - 1) / 4;
+    total += frac * c.weight;
+    areaTotals[c.area] = (areaTotals[c.area] || 0) + frac * c.weight;
+    areaMax[c.area] = (areaMax[c.area] || 0) + c.weight;
+  });
+  const areas = {};
+  Object.keys(AREA_NAMES).forEach(a => { areas[a] = areaMax[a] ? Math.round(areaTotals[a] / areaMax[a] * 100) : 0; });
+  return { total: Math.round(total), areas };
+}
+
+/* ============================================================
+   Validación
+============================================================ */
+function validate() {
+  const errors = [];
+  if (!$("name").value.trim()) errors.push("Escribe tu nombre.");
+  if (!EMAIL_RE.test($("email").value.trim())) errors.push("Escribe un correo válido.");
+  if (!$("consent").checked) errors.push("Acepta el uso de tus datos para continuar.");
+  if (!$("product").value.trim()) errors.push("Escribe el nombre del producto.");
+  if (countSteps() === 0) errors.push("Describe al menos un paso del flujo.");
+  const scores = getScores();
+  const missing = CRITERIA.filter(c => scores[c.id] === null);
+  if (missing.length) errors.push(`Califica las dimensiones que faltan (${missing.length}).`);
+  return { errors, scores, missing };
+}
+
+/* ============================================================
+   Generar evaluación
+============================================================ */
+let lastResult = null;
+
+function buildResult(scores) {
+  const { total, areas } = computeScore(scores);
+  const gaps = CRITERIA
+    .filter(c => scores[c.id] <= 3)
+    .map(c => ({ c, impact: (5 - scores[c.id]) * c.weight }))
+    .sort((a, b) => b.impact - a.impact)
+    .map(x => x.c);
+  const strengths = CRITERIA
+    .filter(c => scores[c.id] >= 4)
+    .sort((a, b) => scores[b.id] - scores[a.id] || b.weight - a.weight);
+  const fieldsVal = $("fields").value.trim();
+  return {
+    total, areas, scores,
+    steps: countSteps(),
+    fields: fieldsVal === "" ? null : parseInt(fieldsVal, 10),
+    notes: Object.fromEntries(CRITERIA.map(c => [c.id, $("note-" + c.id).value.trim()])),
+    gapIds: gaps.map(c => c.id),
+    strengthIds: strengths.map(c => c.id),
+    date: new Date()
+  };
+}
+
+function renderResult(contact, product, r) {
+  $("resultCard").classList.remove("hidden");
+  const [verdict, sub] = verdictFor(r.total);
+  $("verdict").textContent = `${verdict} · ${product}`;
+  $("verdictSub").textContent = sub;
+
+  const C = 2 * Math.PI * 52;
+  const arc = $("ringArc");
+  arc.setAttribute("stroke-dasharray", `${(r.total / 100) * C} ${C}`);
+  arc.setAttribute("stroke", r.total >= 70 ? "#2f5d50" : r.total >= 50 ? "#c48a2c" : "#b84a4a");
+  $("ringNum").textContent = r.total;
+
+  const chips = [`<span class="chip ${r.steps <= 4 ? "good" : r.steps <= 6 ? "warn" : "bad"}">${r.steps} pasos</span>`];
+  if (r.fields !== null) chips.push(`<span class="chip ${r.fields <= 4 ? "good" : r.fields <= 7 ? "warn" : "bad"}">${r.fields} campos</span>`);
+  $("chips").innerHTML = chips.join("");
+
+  $("bars").innerHTML = Object.keys(AREA_NAMES).map(a => {
+    const v = r.areas[a];
+    const cls = v >= 70 ? "" : v >= 50 ? "warn" : "bad";
+    return `<div class="bar-row"><span>${AREA_NAMES[a]}</span><div class="bar"><div class="${cls}" style="width:${v}%"></div></div><span class="bar-score">${v}</span></div>`;
+  }).join("");
+
+  const strengths = r.strengthIds.map(id => CRITERIA.find(c => c.id === id));
+  $("strengths").innerHTML = strengths.length
+    ? strengths.map(c => `<li><strong>${esc(c.name)}</strong> (${r.scores[c.id]}/5)${r.notes[c.id] ? `<div class="rec-detail">${esc(r.notes[c.id])}</div>` : ""}</li>`).join("")
+    : `<li class="rec-detail">Ningún criterio llegó a 4 o 5. Conviene revisar la base del flujo.</li>`;
+
+  const gaps = r.gapIds.map(id => CRITERIA.find(c => c.id === id));
+  $("recs").innerHTML = gaps.length
+    ? gaps.map(c => {
+        const [cls, label] = effortLabel(c.effort);
+        return `<li><div class="rec-title">${esc(c.name)} (${r.scores[c.id]}/5)<span class="effort ${cls}">${label}</span></div>
+          <div class="rec-detail">${esc(c.fix)}</div>
+          ${r.notes[c.id] ? `<div class="rec-detail">Evidencia: ${esc(r.notes[c.id])}</div>` : ""}</li>`;
+      }).join("")
+    : `<li class="rec-detail">No hay fricción crítica según tu calificación. Enfócate en medir la activación real.</li>`;
+
+  $("resultCard").scrollIntoView({ behavior: "smooth" });
+}
+
+/* ============================================================
+   PDF (jsPDF, en el navegador)
+============================================================ */
+function buildPdf(contact, product, r) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const M = 18, W = 210 - M * 2, LIMIT = 275;
+  let y = M;
+  const ensure = (h) => { if (y + h > LIMIT) { doc.addPage(); y = M; } };
+  const text = (t, size, style = "normal", color = [28, 28, 26], gap = 1.2) => {
+    doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(String(t), W);
+    ensure(lines.length * size * 0.45 + 2);
+    doc.text(lines, M, y + size * 0.35);
+    y += lines.length * size * 0.42 + gap;
+  };
+
+  text("Reporte de evaluación de onboarding", 17, "bold", [47, 93, 80], 1);
+  text(`${product}`, 12, "normal", [28, 28, 26], 0.8);
+  text(`Para: ${contact.name}${contact.company ? " · " + contact.company : ""}${contact.role ? " · " + contact.role : ""}`, 9.5, "normal", [106, 106, 100], 0.6);
+  text(`Fecha: ${r.date.toLocaleDateString("es")}${contact.url ? " · Link: " + contact.url : ""}`, 9.5, "normal", [106, 106, 100], 4);
+
+  const [verdict, sub] = verdictFor(r.total);
+  ensure(30);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(36); doc.setTextColor(47, 93, 80);
+  doc.text(String(r.total), M, y + 12);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(106, 106, 100);
+  doc.text("de 100", M + 2, y + 17);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(28, 28, 26);
+  doc.text(verdict, M + 34, y + 6);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+  const sl = doc.splitTextToSize(sub, W - 34);
+  doc.text(sl, M + 34, y + 12);
+  y += 26;
+
+  text("Puntaje por dimensión", 12, "bold", [47, 93, 80], 1.5);
+  Object.keys(AREA_NAMES).forEach(a => {
+    ensure(8);
+    const v = r.areas[a];
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(28, 28, 26);
+    doc.text(AREA_NAMES[a], M, y + 4);
+    doc.setFillColor(227, 225, 217); doc.roundedRect(M + 48, y, 100, 4, 2, 2, "F");
+    doc.setFillColor(47, 93, 80); doc.roundedRect(M + 48, y, Math.max(1, v), 4, 2, 2, "F");
+    doc.text(`${v}`, M + 152, y + 4);
+    y += 8;
+  });
+  y += 4;
+
+  text(`Pasos: ${r.steps}${r.fields !== null ? "   Campos: " + r.fields : ""}`, 10, "normal", [106, 106, 100], 4);
+
+  text("Qué funciona", 12, "bold", [47, 93, 80], 1.5);
+  const strengths = r.strengthIds.map(id => CRITERIA.find(c => c.id === id));
+  if (strengths.length) strengths.forEach((c, i) => text(`${i + 1}. ${c.name} (${r.scores[c.id]}/5)`, 10, "normal", [28, 28, 26], 1));
+  else text("Ningún criterio llegó a 4 o 5.", 10, "normal", [106, 106, 100], 1);
+  y += 4;
+
+  text("Recomendaciones por prioridad", 12, "bold", [47, 93, 80], 1.5);
+  const gaps = r.gapIds.map(id => CRITERIA.find(c => c.id === id));
+  if (gaps.length) {
+    gaps.forEach((c, i) => {
+      text(`${i + 1}. ${c.name} (${r.scores[c.id]}/5, esfuerzo: ${effortLabel(c.effort)[1]})`, 10.5, "bold", [28, 28, 26], 0.8);
+      text(c.fix, 10, "normal", [60, 60, 56], 0.8);
+      if (r.notes[c.id]) text(`Evidencia: ${r.notes[c.id]}`, 9, "normal", [106, 106, 100], 2.5);
+      else y += 2;
+    });
+  } else {
+    text("No hay fricción crítica según la calificación.", 10, "normal", [106, 106, 100], 1);
+  }
+  y += 6;
+
+  text("Nota: esta es una revisión por dimensiones, no una medición de conversión. Valida cada cambio con un experimento.", 8.5, "normal", [106, 106, 100], 0);
+  return doc;
+}
+
+/* ============================================================
+   Envío
+============================================================ */
+const API_URL = "/api/submit";
+
+async function submitToServer(payload, pdfBase64) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, pdfBase64 })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "No se pudo enviar la evaluación.");
+  return data;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("formErr").style.display = "none";
+
+  // Honeypot: si un bot llenó el campo oculto, no hacemos nada.
+  if ($("website").value) return;
+
+  const { errors, scores } = validate();
+  if (errors.length) {
+    $("formErr").textContent = errors.join(" ");
+    $("formErr").style.display = "block";
+    return;
+  }
+
+  const contact = {
+    name: $("name").value.trim(),
+    email: $("email").value.trim(),
+    company: $("company").value.trim(),
+    role: $("role").value.trim(),
+    product: $("product").value.trim(),
+    segment: $("segment").value.trim(),
+    url: $("url").value.trim()
+  };
+
+  lastResult = buildResult(scores);
+  renderResult(contact, contact.product, lastResult);
+
+  const btn = $("submitBtn");
+  btn.disabled = true;
+  $("status").textContent = "Generando PDF y enviando a tu correo...";
+
+  try {
+    const doc = buildPdf(contact, contact.product, lastResult);
+    const dataUri = doc.output("datauristring");
+    const pdfBase64 = dataUri.split(",")[1];
+
+    await submitToServer({
+      contact,
+      evaluation: {
+        total: lastResult.total, areas: lastResult.areas, scores: lastResult.scores,
+        steps: lastResult.steps, fields: lastResult.fields,
+        gapIds: lastResult.gapIds, strengthIds: lastResult.strengthIds
+      },
+      consent: true,
+      website: ""
+    }, pdfBase64);
+
+    $("status").textContent = `Listo. Te enviamos el reporte a ${contact.email}. También puedes descargarlo abajo.`;
+    toast("Reporte enviado");
+    window.__pdfDoc = doc;
+  } catch (err) {
+    $("status").textContent = "";
+    $("formErr").textContent = (err && err.message) ? err.message : "Algo salió mal. Intenta de nuevo.";
+    $("formErr").style.display = "block";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("pdfBtn").addEventListener("click", () => {
+  if (!lastResult) return;
+  const contact = {
+    name: $("name").value.trim() || "Participante",
+    company: $("company").value.trim(),
+    role: $("role").value.trim(),
+    url: $("url").value.trim()
+  };
+  const doc = buildPdf(contact, $("product").value.trim() || "Producto", lastResult);
+  const safe = ($("product").value.trim() || "onboarding").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "-").replace(/^-|-$/g, "");
+  doc.save(`evaluacion-onboarding-${safe}.pdf`);
+});
+
+buildCriteria();
+countSteps();
+updateProgress();
+</script>
+</body>
+</html>

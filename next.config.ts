@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
       { source: "/contact", destination: "/#contact", permanent: false },
     ];
   },
+  // The onboarding evaluator is a standalone page in public/onboarding/.
+  // This rewrite makes it reachable at /onboarding (no trailing file name).
+  async rewrites() {
+    return [{ source: "/onboarding", destination: "/onboarding/index.html" }];
+  },
 };
 
 export default nextConfig;

@@ -87,6 +87,25 @@ export type AIProject = {
 
 export const AI_PROJECTS: AIProject[] = [
   {
+    title: "Onboarding Evaluator",
+    kicker: "Scores a sign-up flow in minutes and sends a PDF report",
+    summary: "Scores any sign-up or activation flow from 0 to 100, with prioritized fixes by dimension.",
+    tags: ["Product", "Growth", "Fintech", "Next.js"],
+    problem:
+      "Teams lose users during onboarding, but rarely have a consistent way to diagnose where the friction is or which fix to ship first.",
+    built:
+      "A browser tool where you describe each step of a flow and score nine dimensions, from value at first step to mobile experience. It computes a weighted score, ranks fixes by impact and effort, and emails a PDF report to the person who ran it. Built as a static page with a small serverless endpoint and a Supabase table that records each evaluation.",
+    features: [
+      "Weighted score (0 to 100) across activation, friction, trust and experience",
+      "Prioritized recommendations with effort labels (quick, medium, structural)",
+      "PDF report with score, strengths, fixes and evidence, sent by email",
+      "Evaluation history for the owner: product, link, score and date",
+    ],
+    status: "Live · open the tool to evaluate a flow",
+    link: "/onboarding",
+    linkLabel: "/onboarding",
+  },
+  {
     title: "Credit Score Demystifier",
     kicker: "Spanish + Peru-focused financial education tool",
     summary: "Spanish + Peru-focused financial education tool",
