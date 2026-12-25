@@ -11,8 +11,18 @@ export type Content = {
   title: string;
   intro: string;
   privacy: string;
+  tabs: { label: string; score: string; calculator: string; learn: string };
+  start: { begin: string; resume: string; result: string };
   quiz: {
     label: string;
+    counts: (factor: string, percent: number) => string;
+    slide: string;
+    less: string;
+    more: string;
+    // What the combi's fare collector calls out along the way.
+    shouts: Partial<Record<QuestionId, string>>;
+    // Short labels for the number tiles.
+    short: { cards: Options<"cards">; lenders: Options<"lenders">; applications: Options<"applications"> };
     progress: (step: number, total: number) => string;
     back: string;
     next: string;
@@ -30,18 +40,26 @@ export type Content = {
     factorsHelp: string;
     points: (points: number, max: number) => string;
     plan: string;
-    planHelp: string;
     gain: (points: number) => string;
     when: Record<Timing, string>;
     advice: Record<AdviceId, { title: string; detail: string }>;
     goalTitle: string;
     goals: Record<Choice<"goal">, string>;
     disclaimer: string;
+    simulatorHelp: string;
+    today: string;
+    withChanges: string;
+    added: (points: number) => string;
+    habits: string;
+    answers: string;
+    answersHelp: string;
+    none: string;
+    compare: { title: string; text: string; cta: string };
+    whatsapp: string;
     copy: string;
     copyScore: (score: number, low: number, high: number) => string;
     copied: string;
     copyFailed: string;
-    edit: string;
     restart: string;
   };
   factors: {
@@ -51,7 +69,22 @@ export type Content = {
     items: Record<FactorId, { name: string; why: string; tip: string }>;
     method: { title: string; text: string };
   };
-  record: { title: string; lead: string; inside: { title: string; items: string[] }; outside: { title: string; items: string[] } };
+  record: {
+    title: string;
+    lead: string;
+    question: string;
+    yes: string;
+    no: string;
+    right: string;
+    wrong: string;
+    tally: (hits: number, total: number) => string;
+    next: string;
+    finish: string;
+    again: string;
+    seeAll: string;
+    inside: { title: string; items: string[] };
+    outside: { title: string; items: string[] };
+  };
   life: { title: string; lead: string; cards: Card[] };
   calculator: {
     title: string;
@@ -67,8 +100,12 @@ export type Content = {
     interest: (amount: string) => string;
     saved: (months: number, amount: string) => string;
     note: string;
+    chart: string;
+    plain: string;
+    boosted: string;
+    months: (months: number) => string;
   };
-  sbs: { title: string; lead: string; categories: { name: string; days: string }[] };
+  sbs: { title: string; lead: string; slider: string; days: (days: number) => string; categories: { name: string; days: string }[] };
   reports: { title: string; items: { name: string; text: string; cta: string }[]; error: { question: string; answer: string } };
   glossary: { title: string; items: { term: string; meaning: string }[] };
   disclaimer: string;

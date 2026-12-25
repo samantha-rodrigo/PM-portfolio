@@ -1,210 +1,140 @@
 "use client";
 
-// The whole /conoce-tu-credito page in the chosen language: the assessment,
-// then the guides. All text comes from lib/credito/es.ts and en.ts.
-import { REPORT_LINKS, SOURCES, type Content } from "@/lib/credito/content";
+// /conoce-tu-credito as a small app: the score (start, questions, result),
+// the debt calculator and the guides. All text comes from lib/credito/es.ts
+// and en.ts. Answers live in React state only, so nothing is stored or sent
+// anywhere, and switching language keeps them.
+import { useEffect, useRef, useState } from "react";
+import type { Content } from "@/lib/credito/content";
 import { en } from "@/lib/credito/en";
 import { es } from "@/lib/credito/es";
-import { FACTORS, LANGS, type Lang } from "@/lib/credito/logic";
-import Assessment from "./Assessment";
+import { firstUnanswered, LANGS, questionsFor, type Answers, type Lang, type QuestionId } from "@/lib/credito/logic";
 import DebtCalculator from "./DebtCalculator";
-import { H2, H3, LEAD, WRAP } from "./styles";
-import { setLang, useLang } from "./useLang";
+import Learn from "./Learn";
+import Quiz from "./Quiz";
+import Result from "./Result";
+import Street from "./Street";
+import { goTo, setLang, useLang, useView } from "./useUrl";
+import styles from "./credito.module.css";
 
 const CONTENT: Record<Lang, Content> = { es, en };
 const LANG_NAMES: Record<Lang, string> = { es: "Español", en: "English" };
 
+const RESULT = "resultado";
+const CALCULATOR = "calculadora";
+const LEARN = "aprende";
+const REPORTS = "reportes";
+
 export default function ConoceTuCredito() {
   const lang = useLang();
   const content = CONTENT[lang];
-  const { factors, record, life, calculator, sbs, reports, glossary } = content;
+  const [answers, setAnswers] = useState<Answers>({});
+  const appRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const reportsRef = useRef<HTMLHeadingElement>(null);
+
+  // A link or the back button can ask for a question that can't be answered
+  // yet, or for a result with answers missing. Those fall back to the start.
+  const asked = useView();
+  const questions = questionsFor(answers);
+  const pending = firstUnanswered(answers);
+  const reachable = pending ? questions.slice(0, questions.indexOf(pending) + 1) : questions;
+  const question = reachable.find((id) => id === asked);
+  const view = question || [CALCULATOR, LEARN, REPORTS].includes(asked) || (asked === RESULT && !pending) ? asked : "";
+  const started = answers.time !== undefined;
+
+  // After the visitor moves to another screen, start it from the top and tell
+  // screen readers where they are. Never on load.
+  const previous = useRef(view);
+  useEffect(() => {
+    if (previous.current === view) return;
+    previous.current = view;
+    const target = view === REPORTS ? reportsRef.current : headingRef.current;
+    target?.focus({ preventScroll: true });
+    (view === REPORTS ? target : appRef.current)?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [view]);
+
+  const onAnswer = (id: QuestionId, change: Partial<Answers>) => {
+    const next = { ...answers, ...change };
+    setAnswers(next);
+    const missing = firstUnanswered(next);
+    const order = questionsFor(next);
+    goTo(missing ? (order[order.indexOf(id) + 1] ?? missing) : RESULT);
+  };
+
+  const onBack = () => goTo(questions[questions.indexOf(question!) - 1] ?? "");
+
+  const tabs = [
+    { label: content.tabs.score, active: !!question || view === "" || view === RESULT, go: () => goTo(started ? (pending ?? RESULT) : "") },
+    { label: content.tabs.calculator, active: view === CALCULATOR, go: () => goTo(CALCULATOR) },
+    { label: content.tabs.learn, active: view === LEARN || view === REPORTS, go: () => goTo(LEARN) },
+  ];
 
   return (
-    <div lang={content.locale} className="selection-ink font-display text-ink">
-      {/* Sits right under the site header so the language can be changed from
-          anywhere on the page. */}
-      <div className="sticky top-[76px] z-40 border-b-2 border-ink bg-paper">
-        <div className={`${WRAP} flex items-center justify-between gap-4 py-2`}>
-          <p className="font-bold leading-tight">{content.title}</p>
-          <div role="group" aria-label={content.switchLabel} className="flex flex-none rounded-full border-2 border-ink">
-            {LANGS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                lang={option}
-                aria-pressed={lang === option}
-                onClick={() => setLang(option)}
-                className="min-h-11 rounded-full px-4 text-[15px] font-bold aria-pressed:bg-ink aria-pressed:text-sun"
-              >
-                {LANG_NAMES[option]}
-              </button>
-            ))}
-          </div>
+    <div ref={appRef} lang={content.locale} data-cursor="link" className={styles.app}>
+      <div className={styles.bar}>
+        <nav aria-label={content.tabs.label}>
+          {tabs.map((tab) => (
+            <button key={tab.label} type="button" aria-current={tab.active ? "page" : undefined} onClick={tab.go}>
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+        <div role="group" aria-label={content.switchLabel} className={styles.langs}>
+          {LANGS.map((option) => (
+            <button key={option} type="button" lang={option} aria-pressed={lang === option} onClick={() => setLang(option)}>
+              {LANG_NAMES[option]}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="border-b-2 border-ink bg-sun">
-        <div className={`${WRAP} py-14 sm:py-20`}>
-          <div className="mb-10 max-w-[800px]">
-            <h1 className="text-balance font-display text-[clamp(42px,6vw,72px)] font-bold leading-[0.96] tracking-[-0.04em]">
-              {content.title}
-            </h1>
-            <p className="mt-5 max-w-[60ch] text-pretty text-lg font-medium leading-[1.55]">{content.intro}</p>
-            <p className="mt-3 font-semibold">{content.privacy}</p>
-          </div>
-          <Assessment content={content} />
-        </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-cream">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{factors.title}</h2>
-          <p className={LEAD}>{factors.lead}</p>
-          <ul className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-6">
-            {FACTORS.map(({ id, weight }, index) => (
-              <li key={id} className={index < 3 ? "lg:col-span-2" : "lg:col-span-3"}>
-                <h3 className={H3}>{factors.items[id].name}</h3>
-                <p className="mt-2 inline-block rounded-full border-[1.5px] border-ink bg-sun px-3 py-1 text-sm font-semibold">
-                  {factors.weight(weight)}
-                </p>
-                <p className="mt-3 leading-[1.6] text-olive">{factors.items[id].why}</p>
-                <p className="mt-2 font-semibold leading-[1.5]">{factors.items[id].tip}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-12 max-w-[80ch] border-t-[1.5px] border-dashed border-ink pt-6">
-            <h3 className={H3}>{factors.method.title}</h3>
-            <p className="mt-2 leading-[1.6] text-olive">{factors.method.text}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-sun">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{record.title}</h2>
-          <p className={LEAD}>{record.lead}</p>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {[record.inside, record.outside].map((list) => (
-              <div key={list.title} className="rounded-[20px] border-2 border-ink bg-paper p-6 sm:p-8">
-                <h3 className={H3}>{list.title}</h3>
-                <ul className="mt-3">
-                  {list.items.map((item) => (
-                    <li key={item} className="border-b-[1.5px] border-dashed border-ink py-3 leading-[1.5] last:border-0">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+      {view !== "" && <h1 className="sr-only">{content.title}</h1>}
+      {view === CALCULATOR ? (
+        <DebtCalculator content={content} headingRef={headingRef} />
+      ) : view === LEARN || view === REPORTS ? (
+        <Learn content={content} headingRef={headingRef} reportsRef={reportsRef} />
+      ) : view === RESULT ? (
+        <Result
+          key={JSON.stringify(answers)}
+          content={content}
+          answers={answers}
+          headingRef={headingRef}
+          onEdit={goTo}
+          onReports={() => goTo(REPORTS)}
+          onRestart={() => {
+            setAnswers({});
+            goTo("");
+          }}
+        />
+      ) : (
+        <div className={styles.stage}>
+          <Street stop={question ? questions.indexOf(question) + 1 : 0} shout={content.quiz.shouts[question ?? "time"]} tall={!question}>
+            {!question && (
+              <div className={styles.start}>
+                <h1 ref={headingRef} tabIndex={-1}>
+                  {content.title}
+                </h1>
+                <p>{content.intro}</p>
+                <button type="button" className={styles.primary} onClick={() => goTo(started ? (pending ?? RESULT) : "time")}>
+                  {started ? (pending ? content.start.resume : content.start.result) : content.start.begin}
+                </button>
+                <p className={styles.privacy}>{content.privacy}</p>
               </div>
-            ))}
-          </div>
+            )}
+          </Street>
+          {question && (
+            <Quiz
+              id={question}
+              content={content}
+              answers={answers}
+              onAnswer={(change) => onAnswer(question, change)}
+              onBack={onBack}
+              headingRef={headingRef}
+            />
+          )}
         </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-paper">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{life.title}</h2>
-          <p className={LEAD}>{life.lead}</p>
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {life.cards.map((card) => (
-              <li key={card.name} className="flex flex-col rounded-[20px] border-2 border-ink bg-cream p-6">
-                <h3 className={H3}>{card.name}</h3>
-                <p className="mt-3 self-start rounded-full border-[1.5px] border-ink bg-sun px-3 py-1 text-sm font-semibold">
-                  {card.tag}
-                </p>
-                <p className="mb-4 mt-4 leading-[1.6] text-olive">{card.text}</p>
-                <p className="mt-auto border-t-[1.5px] border-dashed border-ink pt-4 font-semibold leading-[1.5]">{card.tip}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-sun">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{calculator.title}</h2>
-          <p className={LEAD}>{calculator.lead}</p>
-          <DebtCalculator content={content} />
-        </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-paper">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{sbs.title}</h2>
-          <p className={LEAD}>{sbs.lead}</p>
-          <ol className="mt-10 grid gap-2.5">
-            {sbs.categories.map((category, index) => (
-              <li
-                key={category.name}
-                style={{ width: `${60 + index * 10}%` }}
-                className="flex flex-wrap justify-between gap-x-4 rounded-xl border-2 border-ink bg-sun px-4 py-3 font-semibold"
-              >
-                <span>{category.name}</span>
-                <span>{category.days}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-
-      <div className="border-b-2 border-ink bg-sun">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{reports.title}</h2>
-          <div className="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
-            {reports.items.map((report, index) => (
-              <div key={report.name}>
-                <h3 className={H3}>{report.name}</h3>
-                <p className="mb-5 mt-2 max-w-[60ch] leading-[1.6]">{report.text}</p>
-                <a
-                  href={REPORT_LINKS[index]}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block rounded-full bg-ink px-6 py-3 font-bold text-sun"
-                >
-                  {report.cta} ↗
-                </a>
-              </div>
-            ))}
-          </div>
-          <p className="mt-10 max-w-[66ch] leading-[1.6]">
-            <strong>{reports.error.question}</strong> {reports.error.answer}
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-cream">
-        <div className={`${WRAP} py-20`}>
-          <h2 className={H2}>{glossary.title}</h2>
-          <dl className="mt-10 grid gap-x-14 gap-y-7 md:grid-cols-2">
-            {glossary.items.map((entry) => (
-              <div key={entry.term}>
-                <dt className="text-lg font-bold">{entry.term}</dt>
-                <dd className="mt-1 max-w-[60ch] leading-[1.6] text-olive">{entry.meaning}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-14 border-t-[1.5px] border-dashed border-ink pt-6 text-sm leading-[1.7] text-olive">
-            <p className="max-w-[80ch]">{content.disclaimer}</p>
-            <details className="mt-3">
-              <summary className="cursor-pointer py-2 font-semibold">{content.sources}</summary>
-              <ul className="grid gap-x-14 md:grid-cols-2">
-                {SOURCES.map((source) => (
-                  <li key={source.href}>
-                    <a
-                      href={source.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      lang="es"
-                      className="inline-block py-1 underline underline-offset-4"
-                    >
-                      {source.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

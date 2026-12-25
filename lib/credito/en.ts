@@ -9,8 +9,26 @@ export const en: Content = {
   intro:
     "Estimate your Peruvian credit score, from 0 to 999, the scale used by Infocorp, the country's best-known credit bureau. Answer up to 12 questions and see what raises it, what lowers it and what to do first.",
   privacy: "We don't ask for your ID number or your name. Your answers never leave your browser.",
+  tabs: { label: "Sections", score: "My score", calculator: "Calculator", learn: "Learn" },
+  start: { begin: "Estimate my score", resume: "Pick up where I left off", result: "See my result" },
   quiz: {
     label: "Assessment",
+    counts: (factor, percent) => `Counts toward ${factor.toLowerCase()}: ${percent}% of the score`,
+    slide: "Slide to choose",
+    less: "Less",
+    more: "More",
+    shouts: {
+      time: "Hop on, hop on!",
+      cards: "Room at the back!",
+      loans: "Move along, move along!",
+      situations: "Almost there!",
+      goal: "Next corner, please!",
+    },
+    short: {
+      cards: { "0": "0", "1": "1", "2": "2", "3": "3 or 4", "5": "5 or more" },
+      lenders: { "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5 or more" },
+      applications: { "0": "0", "1": "1", "2": "2 or 3", "4": "4 or more" },
+    },
     progress: (step, total) => `Question ${step} of ${total}`,
     back: "Back",
     next: "Continue",
@@ -147,7 +165,7 @@ export const en: Content = {
     factorsHelp: "The points you earn in each factor. A serious delay also limits the total.",
     points: (points, max) => `${points} of ${max}`,
     plan: "How to raise it",
-    planHelp: "What's urgent first, then what adds the most points.",
+    simulatorHelp: "Switch on a change and see how far up the combi, Lima's minibus, gets.",
     gain: (points) => `Up to +${points} points`,
     when: { week: "This week", month: "This month", quarter: "Next 3 months" },
     advice: {
@@ -167,7 +185,7 @@ export const en: Content = {
       },
       usage: {
         title: "Bring your card debt down to 30% of your limit",
-        detail: "Pay more than the minimum and avoid new purchases until you get there. The calculator below shows how long it would take.",
+        detail: "Pay more than the minimum and avoid new purchases until you get there. The calculator shows how long it would take.",
       },
       streak: {
         title: "Protect your payment streak",
@@ -249,11 +267,23 @@ export const en: Content = {
     },
     disclaimer:
       "This is an educational estimate, not your official score. Credit bureaus don't publish their formula, and each one can give you a different number. The point changes are approximate too, and they don't happen right away.",
+    today: "Today",
+    withChanges: "With these changes",
+    added: (points) => `+${points} points`,
+    habits: "More steps for you",
+    answers: "Your answers",
+    answersHelp: "Tap one to change it.",
+    none: "None",
+    compare: {
+      title: "Compare it with your real score",
+      text: "Request your free Infocorp report once a year and check that every debt on it is yours.",
+      cta: "See how to request it",
+    },
+    whatsapp: "Send on WhatsApp",
     copy: "Copy my result",
     copyScore: (score, low, high) => `My estimated Peruvian credit score: ${score} out of 999 (between ${low} and ${high})`,
     copied: "Copied. Paste it into your notes or WhatsApp.",
     copyFailed: "Your browser didn't allow copying. Select the text of the result instead.",
-    edit: "Change answers",
     restart: "Start over",
   },
   factors: {
@@ -295,6 +325,16 @@ export const en: Content = {
   record: {
     title: "What goes into your credit history",
     lead: "It is the record of how you handle what you borrow. The score sums up that record in one number.",
+    question: "Does it go on your history?",
+    yes: "Yes, it does",
+    no: "No, it doesn't",
+    right: "Correct!",
+    wrong: "Close. It's the other way around.",
+    tally: (hits, total) => `You got ${hits} of ${total}`,
+    next: "Next",
+    finish: "See how I did",
+    again: "Play again",
+    seeAll: "See the full list",
     inside: {
       title: "It includes",
       items: [
@@ -361,7 +401,7 @@ export const en: Content = {
   },
   calculator: {
     title: "What does that debt really cost?",
-    lead: "Try it with your own card and see what changes if you add part of your grati. The amounts below are an example.",
+    lead: "Try it with your own card and see what changes if you add part of your grati. The amounts are an example: change them to yours.",
     debt: "Debt today (S/)",
     rate: "Annual interest rate, TEA (%)",
     rateHelp: "It's on your card statement.",
@@ -373,10 +413,16 @@ export const en: Content = {
     interest: (amount) => `You pay S/\u00a0${amount} in interest.`,
     saved: (months, amount) => `That payment gets you there ${months === 1 ? "1 month" : `${months} months`} sooner and saves S/\u00a0${amount} in interest.`,
     note: "Approximate. It leaves out fees, insurance and new purchases.",
+    chart: "What you owe, month by month",
+    plain: "Your fixed payment only",
+    boosted: "With today's one-off payment",
+    months: (months) => (months === 1 ? "1 month" : `${months} months`),
   },
   sbs: {
     title: "Your SBS category is not the same as your score",
     lead: "The SBS, Peru's banking regulator, gathers what lenders report. They place you in one of five categories based on how many days late you are. These are the ones for consumer credit, such as cards and personal loans.",
+    slider: "Days late",
+    days: (days) => (days === 1 ? "1 day" : days > 120 ? "More than 120 days" : `${days} days`),
     categories: [
       { name: "Normal", days: "up to 8 days" },
       { name: "Potential problems (CPP)", days: "9 to 30 days" },

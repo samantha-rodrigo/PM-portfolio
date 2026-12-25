@@ -49,6 +49,24 @@ export function questionsFor(answers: Answers): QuestionId[] {
   return answers.cards === "0" ? all.filter((id) => id !== "line" && id !== "use") : all;
 }
 
+// The factor each question feeds. The last two only shape the plan, apart from
+// two situations that take a few points away.
+export const QUESTION_FACTOR: Partial<Record<QuestionId, FactorId>> = {
+  time: "history",
+  cards: "mix",
+  line: "debt",
+  use: "debt",
+  loans: "mix",
+  lenders: "mix",
+  overdue: "payments",
+  lates: "payments",
+  applications: "applications",
+  bill: "payments",
+};
+
+// The first question still without an answer, if any.
+export const firstUnanswered = (answers: Answers) => questionsFor(answers).find((id) => answers[id] === undefined);
+
 export function optionsFor(id: QuestionId, answers: Answers): readonly string[] {
   if (id !== "situations") return QUESTION_OPTIONS[id];
   const noCredit = answers.time === "none";
@@ -196,38 +214,61 @@ export type AdviceId = keyof typeof ADVICE;
 export type Step = { id: AdviceId; gain: number };
 export type Result = Estimate & { steps: Step[] };
 
+// Catching up leaves the delay on record, so it moves to the past.
+const RECORD = { no: "never", d8: "d8", d30: "d30", d60: "d60", d120: "more", more: "more" } as const;
+
+function worstLate(a: Answers): Choice<"lates"> {
+  const order = QUESTION_OPTIONS.lates;
+  return order[Math.max(order.indexOf(a.lates ?? "never"), order.indexOf(RECORD[a.overdue ?? "no"]))];
+}
+
+const drop = (a: Answers, situation: Choice<"situations">): Answers => ({
+  ...a,
+  situations: a.situations?.filter((s) => s !== situation),
+});
+
+// What following each step would change in the answers. Steps that don't
+// move the estimate are left out.
+const CHANGES: Partial<Record<AdviceId, (a: Answers) => Answers>> = {
+  overdue: (a) => ({ ...a, overdue: "no", lates: worstLate(a) }),
+  bill: (a) => ({ ...a, bill: "no" }),
+  usage: (a) => ({ ...a, use: "p30" }),
+  applications: (a) => ({ ...a, applications: "0" }),
+  minimum: (a) => drop(a, "minimum"),
+  cashOut: (a) => drop(a, "cashOut"),
+  fewerLenders: (a) => ({ ...a, lenders: "2" }),
+};
+
+// The estimate if the person followed all of these steps.
+export function simulate(answers: Answers, steps: readonly AdviceId[]): Estimate {
+  return estimate(steps.reduce((a, id) => CHANGES[id]?.(a) ?? a, relevant(answers)));
+}
+
 export function evaluate(answers: Answers): Result {
   const now = estimate(answers);
   const a = relevant(answers);
   const has = (s: Choice<"situations">) => a.situations?.includes(s) ?? false;
-  const without = (s: Choice<"situations">) => ({ ...a, situations: a.situations?.filter((x) => x !== s) });
-  // Points the estimate would gain if the answers changed.
-  const gain = (change: Answers) => Math.max(0, estimate({ ...a, ...change }).score - now.score);
 
   const steps: Step[] = [];
-  const add = (id: AdviceId, applies: boolean, change?: Answers) => {
-    if (applies) steps.push({ id, gain: change ? gain(change) : 0 });
+  const add = (id: AdviceId, applies: boolean) => {
+    if (applies) steps.push({ id, gain: Math.max(0, simulate(answers, [id]).score - now.score) });
   };
 
   const overdue = a.overdue !== undefined && a.overdue !== "no";
   const highUse = a.use === "p50" || a.use === "p80" || a.use === "max";
-  // Catching up leaves the delay on record, so it moves to the past.
-  const record = { no: "never", d8: "d8", d30: "d30", d60: "d60", d120: "more", more: "more" } as const;
-  const order = QUESTION_OPTIONS.lates;
-  const worst = order[Math.max(order.indexOf(a.lates ?? "never"), order.indexOf(record[a.overdue ?? "no"]))];
 
   add("gota", has("gota"));
-  add("overdue", overdue, { overdue: "no", lates: worst });
-  add("bill", a.bill === "yes", { bill: "no" });
-  add("usage", highUse, { use: "p30" });
+  add("overdue", overdue);
+  add("bill", a.bill === "yes");
+  add("usage", highUse);
   add("streak", !overdue && a.lates !== undefined && a.lates !== "never");
-  add("applications", a.applications === "2" || a.applications === "4", { applications: "0" });
+  add("applications", a.applications === "2" || a.applications === "4");
   add("lentName", has("lentName"));
   add("startSmall", a.time === "none");
-  add("minimum", has("minimum"), without("minimum"));
+  add("minimum", has("minimum"));
   add("guarantor", has("guarantor"));
-  add("cashOut", has("cashOut"), without("cashOut"));
-  add("fewerLenders", ["3", "4", "5"].includes(a.lenders ?? ""), { lenders: "2" });
+  add("cashOut", has("cashOut"));
+  add("fewerLenders", ["3", "4", "5"].includes(a.lenders ?? ""));
   add("dollars", has("dollars"));
   add("oldBills", a.bill === "unsure");
   add("grati", has("payroll") && (highUse || overdue || has("minimum")));
@@ -245,7 +286,8 @@ export function evaluate(answers: Answers): Result {
   return { ...now, steps };
 }
 
-export type Payoff = { months: number; interest: number };
+// `balances` starts with today's balance and has one entry per month after it.
+export type Payoff = { months: number; interest: number; balances: number[] };
 
 // Months and total interest to clear a balance with a fixed monthly payment.
 // `extra` is a one-off payment made today, such as a gratificación. Returns
@@ -256,13 +298,15 @@ export function payoff(debt: number, annualRate: number, payment: number, extra 
   if (balance > 0 && payment <= balance * rate) return null;
   let months = 0;
   let interest = 0;
+  const balances = [balance];
   while (balance > 0.005 && months < 1200) {
     const charge = balance * rate;
     interest += charge;
     balance = Math.max(0, balance + charge - payment);
     months++;
+    balances.push(balance);
   }
-  return balance > 0.005 ? null : { months, interest };
+  return balance > 0.005 ? null : { months, interest, balances };
 }
 
 export function parseAmount(text: string): number {

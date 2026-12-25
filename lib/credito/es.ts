@@ -7,8 +7,26 @@ export const es: Content = {
   intro:
     "Calcula tu puntaje crediticio aproximado, de 0 a 999, la escala que usa Infocorp. Responde hasta 12 preguntas y mira qué lo sube, qué lo baja y qué hacer primero.",
   privacy: "No pedimos tu DNI ni tu nombre. Tus respuestas no salen de tu navegador.",
+  tabs: { label: "Secciones", score: "Mi puntaje", calculator: "Calculadora", learn: "Aprende" },
+  start: { begin: "Calcular mi puntaje", resume: "Seguir donde me quedé", result: "Ver mi resultado" },
   quiz: {
     label: "Evaluación",
+    counts: (factor, percent) => `Cuenta para ${factor.toLowerCase()}: ${percent}% del puntaje`,
+    slide: "Desliza para elegir",
+    less: "Menos",
+    more: "Más",
+    shouts: {
+      time: "¡Sube, sube, sube!",
+      cards: "¡Al fondo hay sitio!",
+      loans: "¡Avanza, avanza!",
+      situations: "¡Ya falta poco!",
+      goal: "¡Esquina baja!",
+    },
+    short: {
+      cards: { "0": "0", "1": "1", "2": "2", "3": "3 o 4", "5": "5 o más" },
+      lenders: { "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5 o más" },
+      applications: { "0": "0", "1": "1", "2": "2 o 3", "4": "4 o más" },
+    },
     progress: (step, total) => `Pregunta ${step} de ${total}`,
     back: "Volver",
     next: "Continuar",
@@ -145,7 +163,7 @@ export const es: Content = {
     factorsHelp: "Puntos que sumas en cada factor. Un atraso serio también limita el total.",
     points: (points, max) => `${points} de ${max}`,
     plan: "Cómo subirlo",
-    planHelp: "Primero lo urgente y luego lo que más puntos suma.",
+    simulatorHelp: "Activa un cambio y mira hasta dónde llega la combi.",
     gain: (points) => `Hasta +${points} puntos`,
     when: { week: "Esta semana", month: "Este mes", quarter: "Próximos 3 meses" },
     advice: {
@@ -167,7 +185,7 @@ export const es: Content = {
       usage: {
         title: "Baja tu deuda de tarjetas al 30% de tu línea",
         detail:
-          "Paga más que el mínimo y evita compras nuevas hasta llegar. Con la calculadora de abajo puedes ver cuánto demorarías.",
+          "Paga más que el mínimo y evita compras nuevas hasta llegar. Con la calculadora puedes ver cuánto demorarías.",
       },
       streak: {
         title: "Protege tu racha de pagos",
@@ -254,11 +272,23 @@ export const es: Content = {
     },
     disclaimer:
       "Es una estimación educativa, no tu puntaje oficial. Las centrales de riesgo no publican su fórmula y cada una puede darte un número distinto. Los cambios en puntos también son aproximados y no son inmediatos.",
+    today: "Hoy",
+    withChanges: "Con estos cambios",
+    added: (points) => `+${points} puntos`,
+    habits: "Otros pasos para ti",
+    answers: "Tus respuestas",
+    answersHelp: "Toca una para cambiarla.",
+    none: "Ninguna",
+    compare: {
+      title: "Compáralo con tu puntaje real",
+      text: "Pide tu reporte gratuito de Infocorp una vez al año y revisa que no haya deudas que no reconoces.",
+      cta: "Ver cómo pedirlo",
+    },
+    whatsapp: "Enviar por WhatsApp",
     copy: "Copiar mi resultado",
     copyScore: (score, low, high) => `Mi puntaje crediticio estimado: ${score} de 999 (entre ${low} y ${high})`,
     copied: "Copiado. Pégalo en tus notas o en WhatsApp.",
     copyFailed: "Tu navegador no permitió copiar. Selecciona el texto del resultado.",
-    edit: "Cambiar respuestas",
     restart: "Empezar de nuevo",
   },
   factors: {
@@ -300,6 +330,16 @@ export const es: Content = {
   record: {
     title: "Qué entra en tu historial crediticio",
     lead: "Es el registro de cómo manejas lo que te prestan. El puntaje resume ese registro en un número.",
+    question: "¿Entra en tu historial?",
+    yes: "Sí entra",
+    no: "No entra",
+    right: "¡Correcto!",
+    wrong: "Casi. Es al revés.",
+    tally: (hits, total) => `Acertaste ${hits} de ${total}`,
+    next: "Siguiente",
+    finish: "Ver cómo me fue",
+    again: "Jugar otra vez",
+    seeAll: "Ver la lista completa",
     inside: {
       title: "Sí entra",
       items: [
@@ -366,7 +406,7 @@ export const es: Content = {
   },
   calculator: {
     title: "¿Cuánto te cuesta esa deuda?",
-    lead: "Prueba con tu tarjeta y mira qué cambia si le pones parte de tu grati. Los montos de abajo son un ejemplo.",
+    lead: "Prueba con tu tarjeta y mira qué cambia si le pones parte de tu grati. Los montos son un ejemplo: cámbialos por los tuyos.",
     debt: "Deuda de hoy (S/)",
     rate: "Tasa anual, TEA (%)",
     rateHelp: "Está en tu estado de cuenta.",
@@ -379,10 +419,16 @@ export const es: Content = {
     saved: (months, amount) =>
       `Con ese abono terminas ${months === 1 ? "1 mes" : `${months} meses`} antes y ahorras S/\u00a0${amount} en intereses.`,
     note: "Cálculo aproximado. No incluye comisiones, seguros ni compras nuevas.",
+    chart: "Lo que debes, mes a mes",
+    plain: "Solo con tu pago fijo",
+    boosted: "Con el abono de hoy",
+    months: (months) => (months === 1 ? "1 mes" : `${months} meses`),
   },
   sbs: {
     title: "Tu categoría en la SBS no es lo mismo que tu score",
     lead: "La Superintendencia de Banca, Seguros y AFP (SBS) reúne lo que reportan las entidades financieras. Te clasifican en cinco categorías según tus días de atraso. Estos son los de créditos de consumo, como tarjetas y préstamos personales.",
+    slider: "Días de atraso",
+    days: (days) => (days === 1 ? "1 día" : days > 120 ? "Más de 120 días" : `${days} días`),
     categories: [
       { name: "Normal", days: "hasta 8 días" },
       { name: "Con problemas potenciales (CPP)", days: "9 a 30 días" },

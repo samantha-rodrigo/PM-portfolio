@@ -5,11 +5,24 @@
 import { useState } from "react";
 import type { Content } from "@/lib/credito/content";
 import { parseAmount, payoff } from "@/lib/credito/logic";
-import { INPUT } from "./styles";
+import styles from "./credito.module.css";
 
 const EXAMPLE = { debt: "3000", rate: "80", payment: "250", extra: "800" };
+// Sliders cover common amounts; larger ones can still be typed.
+const SLIDERS = {
+  debt: { max: 20000, step: 100 },
+  rate: { max: 120, step: 1 },
+  payment: { max: 2000, step: 10 },
+  extra: { max: 5000, step: 50 },
+};
+const CHART = { width: 600, height: 240 };
 
-export default function DebtCalculator({ content }: { content: Content }) {
+function area(balances: number[], months: number, top: number) {
+  const points = balances.map((b, m) => `${((m / months) * CHART.width).toFixed(1)} ${(CHART.height * (1 - b / top)).toFixed(1)}`);
+  return `M0 ${CHART.height}L${points.join("L")}V${CHART.height}Z`;
+}
+
+export default function DebtCalculator({ content, headingRef }: { content: Content; headingRef: React.Ref<HTMLHeadingElement> }) {
   const text = content.calculator;
   const [values, setValues] = useState(EXAMPLE);
 
@@ -24,6 +37,7 @@ export default function DebtCalculator({ content }: { content: Content }) {
   const boosted = valid && extra > 0 ? payoff(debt, rate, payment, extra) : null;
   const shown = boosted ?? base;
   const monthlyInterest = valid ? Math.max(0, debt - extra) * (Math.pow(1 + rate / 100, 1 / 12) - 1) : 0;
+  const months = Math.max(base?.months ?? 0, boosted?.months ?? 0);
 
   const fields: { key: keyof typeof EXAMPLE; label: string; help?: string }[] = [
     { key: "debt", label: text.debt },
@@ -33,49 +47,80 @@ export default function DebtCalculator({ content }: { content: Content }) {
   ];
 
   return (
-    <div className="mt-10 grid gap-x-14 gap-y-8 lg:grid-cols-2">
-      <div className="grid content-start gap-5 sm:grid-cols-2">
-        {fields.map((field) => (
-          <div key={field.key} className="flex flex-col">
-            <label htmlFor={`calc-${field.key}`} className="mb-1 font-semibold leading-snug">
-              {field.label}
-            </label>
-            {field.help && (
-              <p id={`calc-${field.key}-help`} className="mb-1 text-sm text-olive">
-                {field.help}
-              </p>
+    <div className={`${styles.block} ${styles.yellow}`}>
+      <h2 ref={headingRef} tabIndex={-1} className={styles.title}>
+        {text.title}
+      </h2>
+      <p className={styles.lead}>{text.lead}</p>
+      <div className={styles.calculator}>
+        <div>
+          {fields.map(({ key, label, help }) => {
+            const { max, step } = SLIDERS[key];
+            const amount = Math.min(max, Math.max(0, parseAmount(values[key]) || 0));
+            const set = (value: string) => setValues({ ...values, [key]: value });
+            return (
+              <div key={key} className={styles.field}>
+                <label htmlFor={`calc-${key}`}>{label}</label>
+                <input
+                  id={`calc-${key}`}
+                  aria-describedby={help && `calc-${key}-help`}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={values[key]}
+                  onChange={(e) => set(e.target.value)}
+                />
+                <input
+                  type="range"
+                  aria-label={label}
+                  min={0}
+                  max={max}
+                  step={step}
+                  value={amount}
+                  onChange={(e) => set(e.target.value)}
+                  style={{ "--fill": `${(amount / max) * 100}%` } as React.CSSProperties}
+                />
+                {help && <small id={`calc-${key}-help`}>{help}</small>}
+              </div>
+            );
+          })}
+        </div>
+        <div className={styles.outcome}>
+          <div role="status">
+            {!valid ? (
+              <p>{text.invalid}</p>
+            ) : !shown ? (
+              <p>{text.never(money(Math.ceil(monthlyInterest)))}</p>
+            ) : (
+              <>
+                <p className={styles.headline}>{text.outcome(shown.months)}</p>
+                <p>{text.interest(money(shown.interest))}</p>
+                {base && boosted && base.interest > boosted.interest && (
+                  <p>{text.saved(base.months - boosted.months, money(base.interest - boosted.interest))}</p>
+                )}
+              </>
             )}
-            <input
-              id={`calc-${field.key}`}
-              aria-describedby={field.help && `calc-${field.key}-help`}
-              inputMode="decimal"
-              autoComplete="off"
-              value={values[field.key]}
-              onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-              className={`${INPUT} mt-auto`}
-            />
           </div>
-        ))}
-      </div>
-      <div role="status" className="rounded-[24px] border-2 border-ink bg-ink p-7 text-cream sm:p-9">
-        {!valid ? (
-          <p className="text-lg font-semibold">{text.invalid}</p>
-        ) : !shown ? (
-          <p className="text-lg font-semibold">{text.never(money(Math.ceil(monthlyInterest)))}</p>
-        ) : (
-          <>
-            <p className="font-display text-[clamp(32px,4vw,46px)] font-bold leading-none tracking-[-0.03em] text-sun">
-              {text.outcome(shown.months)}
-            </p>
-            <p className="mt-4 text-lg font-semibold">{text.interest(money(shown.interest))}</p>
-            {base && boosted && base.interest > boosted.interest && (
-              <p className="mt-2 text-lg leading-[1.5]">
-                {text.saved(base.months - boosted.months, money(base.interest - boosted.interest))}
+          {shown && months > 0 && (
+            <figure>
+              <figcaption>{text.chart}</figcaption>
+              <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} preserveAspectRatio="none" aria-hidden="true">
+                {base && <path d={area(base.balances, months, debt)} fill="#8f7fc0" />}
+                {boosted && <path d={area(boosted.balances, months, debt)} fill="#ffd21f" />}
+              </svg>
+              <p className={styles.axis} aria-hidden="true">
+                <span>{`S/\u00a0${money(debt)}`}</span>
+                <span>{text.months(months)}</span>
               </p>
-            )}
-          </>
-        )}
-        <p className="mt-6 text-sm text-light-muted">{text.note}</p>
+              <ul>
+                {base && <li data-line="plain">{text.plain}</li>}
+                {boosted && <li data-line="boosted">{text.boosted}</li>}
+              </ul>
+            </figure>
+          )}
+          <p>
+            <small>{text.note}</small>
+          </p>
+        </div>
       </div>
     </div>
   );
